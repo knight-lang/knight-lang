@@ -1,4 +1,4 @@
-# Official Knight Specifications (v3.0.0)
+# Official Knight Specifications (v3.1.0)
 ## Table of Contents
 * [Overview](#overview)
 	- [Undefined Behaviour](#undefined-behaviour)
@@ -547,7 +547,7 @@ For implementations that support matching `()`, they're useful to ensure `BLOCK`
 To pass arguments to blocks, you need to use global variables
 ```nim
 ; = max BLOCK
-   : IF (< a b) a b
+   : IF (< a b) b a
 
 ; = a 3
 ; = b 4
@@ -691,7 +691,7 @@ Examples:
 !TRUE # => false
 !1234 # => false
 !""   # => true
-!,0   # => true
+!,0   # => false
 ```
 
 ### <a name=fn-negate></a> `~ integer`
@@ -720,7 +720,7 @@ Implementations may feel free to extend `ASCII` to go beyond ASCII and even supp
 Examples:
 ```knight
 ASCII 38 # => &
-ASCII 50 # => ;
+ASCII 59 # => ;
 ASCII 10 # => <newline>
 ASCII 19 # undefined (19 isnt valid)
 
@@ -860,13 +860,13 @@ The return value of this function depends on its first argument's type:
 ### <a name=fn-power></a> `^ {integer,list} coerced`
 The return value of this function depends on its first argument's type:
 
-- **`Integer`**: The second argument is coerced to an integer, and then the first integer is raised to the power of the second integer. Note that `^ 0 1` should return `1`. It is **undefined behaviour** for the second argument to be negative.
+- **`Integer`**: The second argument is coerced to an integer, and then the first integer is raised to the power of the second integer. Note that `^ 0 0` should return `1`. It is **undefined behaviour** for the second argument to be negative.
 - **`List`**: The second argument is coerced to a string. Then, each element of the list is converted to a string and concatenated together, with the second argument being inserted between adjacent elements. This is known as the "join" operator in other languages.
 
 Examples:
 ```knight
-^ 0 0   # 0
-^ 0 1   # 1
+^ 0 0   # 1
+^ 0 1   # 0
 ^ 2 0   # 1
 ^ ~5 9  # -1953125
 ^ 10 10 # undefined, too large
@@ -890,8 +890,8 @@ Lexicographical comparisons should find the first non-equivalent character in ea
 
 Examples:
 ```knight
-< 1 0      # => true
-< 1 "4"    # => false
+< 1 0      # => false
+< 1 "4"    # => true
 < "A" "a"  # => true, ascii `"a"` is larger.
 < "a" "a0" # => true, `"a"` has smaller length.
 < "A" "a0" # => true, `"A" < "a"` 
@@ -900,7 +900,7 @@ Examples:
 < TRUE x   # => always false regardless of `x`
 < @ x      # => always true for non-empty x
 < ,1 ,2    # => true, 1 < 2
-< +@13 ,2  # => false, 1 < 2
+< +@13 ,2  # => true, 1 < 2
 ```
 
 ### <a name=fn-greater-than></a> `> {integer,string,boolean,list} coerced`
@@ -1010,7 +1010,7 @@ Examples:
 ; WHILE & !found (< index LENGTH string)
 	; = chr GET string index 1
 	: IF & (< '/' chr) (< chr ':')
-		: = found true      # if true, "break"
+		: = found TRUE      # if true, "break"
 		: = index + index 1 # if false
 : OUTPUT IF found
 	(+ "the first digit occurs at index" index)

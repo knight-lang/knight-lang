@@ -1,3 +1,9 @@
+# Knight 3.1.0 Changelog from Knight 3.0.0
+1. Cleaned up a lot of examples in the specs that gave wrong results
+
+# Knight 3.0.0 Changelog from Knight 2.0.1
+See `knight-3.0-changelog.md` for the complete list
+
 # Knight2.0.1 Changelog from Knight2.0
 - `PROMPT`'s specifications have been slightly tweaked: Instead of stripping only trailing `\r\n` or `\n`, it now strips a trailing `\n`, and then as many trailing `\r` as possible. (In regex, strip `\r*\n?$`.)
 
