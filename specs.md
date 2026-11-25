@@ -95,7 +95,9 @@ Implementations are required to recognize a minimum of the following characters 
 - Carriage return (`0x0d`, i.e. `\r`)
 - Space (`0x20`, i.e. a space—` `)
 
-### <a name=other-whitespace></a> Interpreting `(`, `)`, and `:` as whitespace
+Implementations are free to recognize characters outside of Knight's minimal character set as whitespace, such as Vertical Tabs (`0x0b`, i.e. `\v`) or Form Feed (`0x0c` i.e. `\f`).
+
+### <a name=other-blank-characters></a> Interpreting `(`, `)`, and `:` as whitespace
 While not defined as whitespace, implementations are free to ignore `(`, `)`, and `:` in source files. This is because for valid Knight programs, `(` and `)` do nothing (see [Parenthesis Groupings](#parenthesis-groupings)), whereas [`:`](#fn-noop) is a function that simply returns its argument, and so could always be omitted.
 
 ## Comments
@@ -500,7 +502,7 @@ DUMP (% RANDOM 10) #=> 9
 ### <a name=fn-noop></a> `: unchanged`
 A no-op: Simply returns its value unchanged (after executing it).
 
-As discussed in the [Other Whitespace](#other-whitespace) section, `:` may either be interpreted as a function of arity 1 or whitespace.
+As discussed in the [Other Blank Characters](#other-blank-characters) section, `:` may either be interpreted as a function of arity 1 or whitespace.
 
 #### Examples
 ```nim
@@ -881,7 +883,7 @@ Examples:
 The return value of this function depends on its first argument's type:
 
 - **`Integer`**: Coerces the second argument to an integer, then returns whether the first is smaller than the second.
-- **`String`**: Coerces the second argument to a string, and then returns whether the first is lexicographically smaller than the second. See below for details on Lexicographical comparisons.
+- **`String`**: Coerces the second argument to a string, and then returns whether the first is lexicographically smaller than the second. See below for details on lexicographical comparisons.
 - **`Boolean`**: Coerces the second argument to a boolean, and returns whether the first is false and the second is true.
 - **`List`**: Coerces the second argument to a list, and then compares each element of the two, returning the whether the non-equal comparison is less than. If each element is equal, return whether the first list is smaller. (This is how most languages which define comparisons on lists/arrays do it.)
 - **All other types**: **undefined behaviour**.
@@ -904,10 +906,30 @@ Examples:
 ```
 
 ### <a name=fn-greater-than></a> `> {integer,string,boolean,list} coerced`
-This is exactly the same as [`<`](#fn-less-than), except for operands reversed, i.e. `> a b` should return the same value as `< b a` (barring the fact that `a` should be evaluated before `b`).
+(This function is essentially the inverse of the [`<`](#fn-less-than) function.)
+
+The return value of this function depends on its first argument's type:
+
+- **`Integer`**: Coerces the second argument to an integer, then returns whether the first is larger than the second.
+- **`String`**: Coerces the second argument to a string, and then returns whether the first is lexicographically larger than the second. See [`<`](#fn-less-than) for details on Lexicographical comparisons.
+- **`Boolean`**: Coerces the second argument to a boolean, and returns whether the first is true and the second is false.
+- **`List`**: Coerces the second argument to a list, and then compares each element of the two, returning the whether the non-equal comparison is less than. If each element is equal, return whether the first list is larger. (This is how most languages which define comparisons on lists/arrays do it.)
+- **All other types**: **undefined behaviour**.
 
 Examples:
-See [`<`](#fn-less-than).
+```knight
+> 1 0      # => true
+> 1 "4"    # => false
+> "a" "A"  # => true, ascii `"a"` is larger.
+> "a" "a0" # => false, `"a"` has smaller length.
+> "A0" "a" # => false, `"A" < "a"`
+> TRUE 1   # => false
+> TRUE 0   # => true
+> FALSE x  # => always false regardless of `x`
+> @ x      # => always false regardless of `x`
+> ,1 ,2    # => false, 1 < 2
+> +@13 ,2  # => false, 1 < 2
+```
 
 ### <a name=fn-equals></a> `? {integer,string,boolean,null,list} unchanged`
 Unlike nearly every other function in Knight, this one does not automatically coerce its arguments—instead, it checks to see if arguments are the same type _and_ value. For example, `1` is equivalent to neither `"1"` nor `TRUE`.
@@ -1125,7 +1147,7 @@ Some forms may be easier than others: Division by zero is usually pretty easy to
 These extensions are simply additional functions implementations can define, or slightly modify how existing ones work.
 
 ### <a name=ext-x-function></a> The `X` Function.
-The function `X` is explicitly reserved for functions: Knight will never use `X` for function names, and implementations are free to use it how they want.
+The function `X` is explicitly reserved for extensions (especially functions): Knight will never use `X` for anything, and implementations are free to use it how they want.
 
 Since its semantics are entirely implementation defined, it's possible to "overload" it. That is, unlike how `R`, `RAND`, `RAND_INT`, etc. are all the same function, implementations may choose to have different functions starting with `X`, e.g., `X_OPENFILE`, `X_READFILE`, `X_CLOSEFILE`.
 
@@ -1291,14 +1313,16 @@ OUTPUT XNAN # prints "NaN" or something
 ### <a name=ext-map></a> Maps
 Knight doesn't have a builtin concept of map. While you can emulate them with lists of length-two lists, it's a bit kludgy to do. Implementations could define their own map type which could be more easily used
 
-Implementations could use, for example, the `{ key : value ... }` syntax for map literals. (You could disambiguate this from list literals because the `value`s of a map would all begin with the `:` operator.)
+Implementations could use, for example, the `{ key X: value ... }` syntax for map literals. (You could disambiguate this from list literals because the `value`s of a map would all begin with the `X:` operator).
 
 Example:
 ```
-{}                 # => empty map
-{1 : 2}            # => a map of just 1 to 2
-{"hello" : "world" # => a map of "hello" to "world" and
- 123 : 456}        #    123 to 456.
+{}                  # => empty map
+{1 X: 2}            # => a map of just 1 to 2
+{ # => a map of "hello" to "world" and 123 to 456.
+	"hello" X: "world"
+	123 X: 456
+}
 ```
 
 ### <a name=ext-objects></a> Objects
