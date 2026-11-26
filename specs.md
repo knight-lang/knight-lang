@@ -70,7 +70,7 @@ Knight allows you to utilize the return value of `IF`:
 OUTPUT IF < x 3 "hi" "bye"
 ```
 
-Each Knight program is a single expression—such as `OUTPUT 3`, `; (= a 4) (OUTPUT (+ "a=" a))`, etc. Any additional tokens after this first expression (i.e. anything other than [whitespace](#whitespace) and [comments](#comments)) is **undefined behaviour**.
+Each Knight program must be exactly a single expression—such as `OUTPUT 3`, `; (= a 4) (OUTPUT (+ "a=" a))`, etc. An "empty" program (one with no expression whatsoever) is **undefined behaviour**, and conversely, one any additional tokens after this first expression (i.e. anything other than [whitespace](#whitespace) and [comments](#comments)) is **undefined behaviour**.
 
 ## Required Encoding
 To make Knight implementable in most languages, only the following subset of ASCII characters is required to be supported. Implementations may support a superset of this (for example, all of ASCII or Unicode), but this is not required.
@@ -215,15 +215,24 @@ Here's an example of a simple guessing game, and how it should be parsed:
 ## EBNF
 If you are familiar with [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form), the following is Knight's EBNF in its entirety:
 ```ebnf
-program := expr ; (* An entire program in Knight is just one expression *)
-expr := identifier
-      | integer
-      | string
-      | nullary
-      | unary      expr
-      | binary     expr expr
-      | ternary    expr expr expr
-      | quaternary expr expr expr expr ;
+(* A program is exactly one expression, with optional trailing comments/whitespace *)
+program := expr {blank};
+
+(* An expression may be surrounded by parenthesis *)
+expr := {blank} '(' {blank} bare_expr {blank} ')'
+		| {blank} bare_expr ;
+
+blank := WHITESPACE
+       | '#' , {NON_NEWLINE} ;
+
+bare_expr := identifier
+          | integer
+          | string
+          | nullary
+          | unary      expr
+          | binary     expr expr
+          | ternary    expr expr expr
+          | quaternary expr expr expr expr ;
 
 (* Simple values *)
 identifier := LOWER , {LOWER | DIGIT} ;
@@ -258,8 +267,10 @@ LOWER := "_" | "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h"
 DIGIT := "0" | "1" | "2" | "3" | "4"
        | "5" | "6" | "7" | "8" | "9" ;
 
-NON_SINGLE := ? any character except single quote (') ? ;
-NON_DOUBLE := ? any character except double quote (") ? ;
+NON_SINGLE  := ? any character except single quote (') ? ;
+NON_DOUBLE  := ? any character except double quote (") ? ;
+WHITESPACE  := '\n' | '\t' | '\r' | ' ' ;
+NON_NEWLINE := ? any character except newline ? ;
 ```
 
 # Types
