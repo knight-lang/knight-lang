@@ -673,16 +673,18 @@ Returns the length of the argument when converted to a list.
 
 Note: The length of strings are the same as the length of their list coercion, as the list coercion returns a list of the chars in the list.
 
+As Booleans do not have list conversions, it's **undefined behaviour** to pass a boolean to this function.
+
 Examples:
 ```knight
-LENGTH TRUE      # => 1
-LENGTH FALSE     # => 0
 LENGTH NULL      # => 0
 LENGTH 1234      # => 4
 LENGTH ~1234     # => undefined behaviour; negative int -> list is UB
 LENGTH "hello!"  # => 6
 LENGTH @         # => 0
 LENGTH (*,0 100) # => 100
+LENGTH TRUE      # => undefined behaviour; bool -> list is undefined
+LENGTH FALSE     # => undefined behaviour; bool -> list is undefined
 ```
 
 ### <a name=fn-not></a> `! boolean`
