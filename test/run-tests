@@ -5,7 +5,7 @@ require_relative 'tester'
 require_relative 'spec'
 require_relative 'sections'
 
-$tester = Kn::Test::Tester.new executable: File.join(Dir.pwd, 'knight')
+$tester = Kn::Test::Tester.new executable: [File.join(Dir.pwd, 'knight')]
 $sections = Sections.new
 force = false
 
@@ -90,14 +90,12 @@ OptParse.new.instance_exec do
 	    #- strict_compliance     Misc. undefined behaviour that's hard to verify.
 	EOS
 
-	order! do |executable|
-		$tester.executable = executable
-	end
-
-	parse!
+	order!
+	$tester.executable = $*.dup
+	$*.clear
 end
 
-if !force && !File.executable?($tester.executable)
+if !force && !File.executable?($tester.executable[0])
 	abort <<~EOS
 		Ruby didn't detect the given program as executable.
 		If you're positive that it's executable, rerun with the `--force` flag.
