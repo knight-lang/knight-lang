@@ -29,7 +29,7 @@ module Kn::Test
     def it(description, when_testing: nil, &block)
       if when_testing
         return unless sanitized?(when_testing)
-        description.prepend "[#{when_testing}] "
+        (description = +description).prepend "[#{when_testing}] "
       end
 
       super(description, &block)
