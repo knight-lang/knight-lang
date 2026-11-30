@@ -216,40 +216,47 @@ Here's an example of a simple guessing game, and how it should be parsed:
 If you are familiar with [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form), the following is Knight's EBNF in its entirety:
 ```ebnf
 (* A program is exactly one expression, with optional trailing comments/whitespace *)
-program := expr {blank};
+program := expr {blank} ;
 
 (* An expression may be surrounded by parenthesis *)
 expr := {blank} '(' {blank} bare_expr {blank} ')'
-		| {blank} bare_expr ;
+      | {blank} bare_expr
+      ;
 
 blank := WHITESPACE
-       | '#' , {NON_NEWLINE} ;
+       | '#' , {NON_NEWLINE}
+       ;
 
 bare_expr := identifier
-          | integer
-          | string
-          | nullary
-          | unary      expr
-          | binary     expr expr
-          | ternary    expr expr expr
-          | quaternary expr expr expr expr ;
+           | integer
+           | string
+           | nullary
+           | unary      expr
+           | binary     expr expr
+           | ternary    expr expr expr
+           | quaternary expr expr expr expr
+           ;
 
 (* Simple values *)
 identifier := LOWER , {LOWER | DIGIT} ;
 integer    := DIGIT , {DIGIT} ;
 string     := "'" , {NON_SINGLE} , "'"
-            | '"' , {NON_DOUBLE} , '"' ;
+            | '"' , {NON_DOUBLE} , '"'
+            ;
 
 (* Functions *)
 nullary    := "@"
-            | ("T" | "F" | "N" | "P" | "R") , {UPPER} ;
+            | ("T" | "F" | "N" | "P" | "R") , {UPPER}
+            ;
 
 unary      := ":" | "!" | "~" | "," | "[" | "]"
-            | ("B" | "C" | "Q" | "D" | "O" | "L" | "A") , {UPPER} ;
+            | ("B" | "C" | "Q" | "D" | "O" | "L" | "A") , {UPPER}
+            ;
 
 binary     := "+" | "-" | "*" | "/" | "%" | "^"
             | "<" | ">" | "?" | "&" | "|" | ";" | "="
-            | "W" , {UPPER} ;
+            | "W" , {UPPER}
+            ;
 
 ternary    := ("I" | "G") , {UPPER} ;
 
@@ -258,14 +265,17 @@ quaternary := "S" , {UPPER} ;
 (* Character sequences *)
 UPPER := "_" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H"
        | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q"
-       | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" ;
+       | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z"
+       ;
 
 LOWER := "_" | "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h"
        | "i" | "j" | "k" | "l" | "m" | "n" | "o" | "p" | "q"
-       | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z" ;
+       | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z"
+       ;
 
 DIGIT := "0" | "1" | "2" | "3" | "4"
-       | "5" | "6" | "7" | "8" | "9" ;
+       | "5" | "6" | "7" | "8" | "9"
+       ;
 
 NON_SINGLE  := ? any character except single quote (') ? ;
 NON_DOUBLE  := ? any character except double quote (") ? ;
@@ -276,14 +286,6 @@ NON_NEWLINE := ? any character except newline ? ;
 # Types
 Knight only has a handful of types: [Integer](#integer), [String](#string), [Boolean](#boolean), [Null](#null), [List](#list), and [Block](#block). All types in Knight are **immutable**, including strings and lists.
 
-
-
-<!-- Most Knight functions perform coercion between types, so conversions are defined on a lot
-
-Knight functions frequently perform coercion, converting their arguments from one type to another. As such, every type but Block have the **integer**, **string**, **boolean**, and **list** coercions defined.
-
-All types in Knight are **immutable**, including strings and lists.
- -->
 ## Context Overview
 Many functions in Knight have contexts defined on them: They will automatically coerce their arguments from one type to another. For example, [`OUTPUT`](#fn-output) always coerces its argument into a string.
 
@@ -529,7 +531,7 @@ Unlike nearly every other function in Knight, the `BLOCK` function does _not_ ex
 
 The `BLOCK` function is intended to be used to create user-defined "functions". However, there's no way to pass arguments to blocks, and so Knight programs that wish to pass arguments must use global variables. See examples below.
 
-(Implementation Note: For most implementations, `BLOCK` can be implemented as just returning its argument, and `CALL` just executes its argument twice.)
+(Implementation Note: For most implementations, `BLOCK` can be implemented as just returning its argument, and `CALL` evaluates its argument to get the block, then evaluates the block's body.)
 
 See the [Block type](#block) for exact semantics of how to use `BLOCK`'s return value.
 
@@ -985,8 +987,6 @@ Unlike most functions, `Block`s can be passed as the second argument to `|`.
 | @ 4          # => 4
 ```
 
-This is one of the few functions that `Block`s can be used, albeit in `|` only as the second argument.
-
 ### <a name=fn-then></a> `; unchanged unchanged`
 This function simply returns its second argument (after evaluating them both because of the `unchanged` context). Its entire purpose is to act as a "sequencing" function, where the first argument's value can be discarded.
 
@@ -1135,6 +1135,7 @@ While not strictly required, (because not every implementation language can acce
 - If two arguments are given, and the first is `-e`, interpret the second as a Knight program and execute it.
 - If two arguments are given, and the first is `-f`, interpret the second as a path to a Knight program. Read the contents of that file, and then execute those.
 - If no arguments are given, then print out a usage message (such as `usage: knight (-e 'expr' | -f <path>)`)
+- Any other argument configuration is up to implementations to do what they want with.
 
 Note that the Knight unit tester expects `-e 'expr'` to be defined, and you won't be able to use it without this.
 
@@ -1174,7 +1175,7 @@ This function could convert its argument to a string, and then interpret it as a
 ```
 
 ### <a name=ext-assign-to-strings></a> Assign to strings within `=`
-In base Knight, the only valid value for the first argument of `=` is a variable: Everything else is undefined behaviour. However, implementations could overload `=` so that if, after evaluating the first argument, it is a string, it is interpreted as a variable name instead.
+In base Knight, the only valid value for the first argument of `=` is a variable: Everything else is undefined behaviour. However, implementations could overload `=` so that if the first argument is not a bare variable name, they instead coerce the first argument to a string, and interpret it as a variable name instead.
 
 If you want to get really fancy, you could also do destructuring assignment—if the first argument is a list, you convert the second argument to a list, and sequentially assign values.
 
