@@ -9,23 +9,23 @@ $tester = Kn::Test::Tester.new executable: [File.join(Dir.pwd, 'knight')]
 $sections = Sections.new
 force = false
 
-OptParse.new.instance_exec do
-	self.version = '1.0'
-	banner.concat ' [executable=./knight]'
+OptParse.new do |op|
+	op.version = '1.1'
+	op.banner.concat ' [executable=./knight]'
 
-	on '-s', '--section[=SECTION,...]', 'Test the given sections; test all w/o args', Array do |secs|
+	op.on '-s', '--section SECTION,...', 'Test only the given sections', Array do |secs|
 		$sections.enable(*secs)
 	rescue Sections::UnknownSection => err
-		abort err
+		op.abort err
 	end
 
-	on '-S', '--disable-section[=SECTION,...]', 'Disable the given sections; disable all w/o args', Array do |secs|
+	op.on '-S', '--disable-section SECTION,...', 'Disable testing the given sections', Array do |secs|
 		$sections.disable(*secs)
 	rescue Sections::UnknownSection => err
-		abort err
+		op.abort err
 	end
 
-	on '-z', '--sanitize[=SAN,...]', 'Also test the SANS; test all w/o args', Array do |san|
+	op.on '-z', '--sanitize[=SAN,...]', 'Also test the SANS; test all w/o args', Array do |san|
 		if san
 			$tester.sanitizations.concat san.map(&:to_sym)
 		else
@@ -33,15 +33,7 @@ OptParse.new.instance_exec do
 		end
 	end
 
-	on '--[no-]verbose', 'Print out each test before it is run' do |verb|
-		$tester.verbose = verb
-	end
-
-	on '-f', '--force', "Run the executable even if it's not executable", Array do |san|
-		force = true
-	end
-
-	on '-Z', '--dont-sanitize[=SAN,...]', 'Do not test SANS; disables all without args', Array do |san|
+	op.on '-Z', '--dont-sanitize[=SAN,...]', 'Do not test SANS; disables all without args', Array do |san|
 		if san
 			$tester.sanitizations -= san.map(&:to_sym)
 		else
@@ -49,8 +41,15 @@ OptParse.new.instance_exec do
 		end
 	end
 
-	on_tail <<~EOS
+	op.on '--[no-]verbose', 'Print out each test before it is run' do |verb|
+		$tester.verbose = verb
+	end
 
+	op.on '-f', '--force', "Run the executable even if it's not executable", Array do |san|
+		force = true
+	end
+
+	op.on_tail <<~EOS
 	Sections:
 		The following is a list of section shorthands. You can also name sections
 		directly, such as `--sections=TRUE,+,*`.
@@ -90,7 +89,7 @@ OptParse.new.instance_exec do
 	    #- strict_compliance     Misc. undefined behaviour that's hard to verify.
 	EOS
 
-	order!
+	op.order!
 	$tester.executable = $*.dup
 	$*.clear
 end
