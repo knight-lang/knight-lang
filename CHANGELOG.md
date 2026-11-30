@@ -1,8 +1,8 @@
 # Knight 3.1.0 Changelog from Knight 3.0.0
 1. Cleaned up a lot of examples in the specs that gave wrong results
 2. Spelled out exactly how `>` worked (no actual change, just hardened the language)
-3. Made recommendation for maps to be use `X:` for separator, not `:` as `:` is already reserved.
-4. `QUIT` now requires stdout to be flushed on exit---this is to make sure a program of just `DUMP`s will write ti stdiyt at exut
+3. Made recommendation for maps to use `X:` for separator, not `:` as `:` is already reserved.
+4. `QUIT` now requires stdout to be flushed on exit---this is to make sure a program of just `DUMP`s will write to stdout at exit
 5. Made it clear that `LENGTH TRUE` and `LENGTH FALSE` is undefined behaviour.
 6. Lots of minor formatting tweaks and spelling corrections
 7. Updated EBNF to exactly specify when comments and blank are allowed

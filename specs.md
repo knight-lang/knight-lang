@@ -40,7 +40,7 @@
 	- [Extensibility](#ext-extensibility)
 
 # Overview
-Knight is a simple programing language, intentionally designed to be straightforward to implement in nearly any language. To ensure consistency across implementations, the Knight specs describe the _bare minimum_ requirements. However, implementations are allowed (and encouraged) to go beyond these bare minimum requirements, supporting things that might be easy in their host language.
+Knight is a simple programming language, intentionally designed to be straightforward to implement in nearly any language. To ensure consistency across implementations, the Knight specs describe the _bare minimum_ requirements. However, implementations are allowed (and encouraged) to go beyond these bare minimum requirements, supporting things that might be easy in their host language.
 
 (For example, if your language fully supports UTF-8, then you might consider supporting that. Or, if your language has 64 bit integers, maybe support that too?) Put another way, _writing_ Knight code is meant to be hard, so that writing implementations is easy.
 
@@ -70,7 +70,7 @@ Knight allows you to utilize the return value of `IF`:
 OUTPUT IF < x 3 "hi" "bye"
 ```
 
-Each Knight program must be exactly a single expression—such as `OUTPUT 3`, `; (= a 4) (OUTPUT (+ "a=" a))`, etc. An "empty" program (one with no expression whatsoever) is **undefined behaviour**, and conversely, one any additional tokens after this first expression (i.e. anything other than [whitespace](#whitespace) and [comments](#comments)) is **undefined behaviour**.
+Each Knight program must be exactly a single expression—such as `OUTPUT 3`, `; (= a 4) (OUTPUT (+ "a=" a))`, etc. An "empty" program (one with no expression whatsoever) is **undefined behaviour**, and conversely, one with any additional tokens after this first expression (i.e. anything other than [whitespace](#whitespace) and [comments](#comments)) is **undefined behaviour**.
 
 ## Required Encoding
 To make Knight implementable in most languages, only the following subset of ASCII characters is required to be supported. Implementations may support a superset of this (for example, all of ASCII or Unicode), but this is not required.
@@ -97,7 +97,7 @@ Implementations are required to recognize a minimum of the following characters 
 
 Implementations are free to recognize characters outside of Knight's minimal character set as whitespace, such as Vertical Tabs (`0x0b`, i.e. `\v`) or Form Feed (`0x0c` i.e. `\f`).
 
-### <a name=other-blank-characters></a> Interpreting `(`, `)`, and `:` as whitespace
+### <a name=other-blank-characters></a> Other "Blank" Characters: `(`, `)`, and `:`
 While not defined as whitespace, implementations are free to ignore `(`, `)`, and `:` in source files. This is because for valid Knight programs, `(` and `)` do nothing (see [Parenthesis Groupings](#parenthesis-groupings)), whereas [`:`](#fn-noop) is a function that simply returns its argument, and so could always be omitted.
 
 ## Comments
@@ -117,12 +117,12 @@ It is **undefined behaviour** for integer literals to be larger than the [maximu
 For those familiar with regex, integers are `/[0-9]+/`.
 
 ## String Literals
-[String](#string) literals in Knight begin with with either a single quote (`0x27`, i.e. `'`) or a double quote (`0x22`, i.e. `"`). All characters are taken literally until the opening quote is encountered again. This means that there are no escape sequences within string literals; if you want a newline character, you will have to do:
+[String](#string) literals in Knight begin with either a single quote (`0x27`, i.e. `'`) or a double quote (`0x22`, i.e. `"`). All characters are taken literally until the opening quote is encountered again. This means that there are no escape sequences within string literals; if you want a newline character, you will have to do:
 ```knight
 OUTPUT "this is a newline:
 cool, right?"
 ```
-Due to the lack of escape sequences, each string may only contain one of the two types of quotes (as the same quote again denotes the end of a string). There is no difference between single quoted or double quoted strings (asides from the fact that double quotes can appear in single-quoted strings and vice versa).
+Due to the lack of escape sequences, each string may only contain one of the two types of quotes (as the same quote again denotes the end of a string). There is no difference between single quoted or double quoted strings (aside from the fact that double quotes can appear in single-quoted strings and vice versa).
 
 It is **undefined behaviour** for string literals to not have a closing quote. While highly unlikely to be encountered in an actual program, it is also **undefined behaviour** for a string literal's length to exceed the [maximum integer size](#integer-bounds).
 
@@ -167,11 +167,11 @@ Short note on the `TRUE`/`FALSE`/`NULL`/`@` functions: As they are functions tha
 Implementations may define their own functions, as long as they start with an upper-case letter or a symbol. Note that the `X` function name is explicitly reserved for extensions. See [Extensions](#extensions) for more details.
 
 ## Parenthesis Groupings
-Because zKnight is a polish-notation language with only fixed-arity functions (see [Functions](#functions)), grouping is not at all required to make valid programs. But writing large Knight programs can get a bit difficult, as a single mistake can lead to the parser misinterpreting everything. So, as an aid, the left and right round parenthesis (`0x28` and `0x29`, i.e. `(` and `)`) can be used to enclose expressions. It is **undefined behaviour** for these parenthesis to not enclose a single expression.
+Because Knight is a polish-notation language with only fixed-arity functions (see [Functions](#functions)), grouping is not at all required to make valid programs. But writing large Knight programs can get a bit difficult, as a single mistake can lead to the parser misinterpreting everything. So, as an aid, the left and right round parenthesis (`0x28` and `0x29`, i.e. `(` and `)`) can be used to enclose expressions. It is **undefined behaviour** for these parentheses to not enclose a single expression.
 
-Since these parenthesis do not change the parsing of valid Knight programs, and don't affect the runtime in any way whatsoever, implementations _are free to ignore them when parsing_. These implementations will still run valid Knight programs correctly.
+Since these parentheses do not change the parsing of valid Knight programs, and don't affect the runtime in any way whatsoever, implementations _are free to ignore them when parsing_. These implementations will still run valid Knight programs correctly.
 
-This requirement for valid Knight programs simply exists so that implementations that wish to do parenthesis checking won't accidentally reject valid programs. Here's some examples of programs:
+This requirement for valid Knight programs simply exists so that implementations that wish to do parenthesis checking won't accidentally reject valid programs. Here are some examples of programs:
 ```knight
 OUTPUT * a 2         # legal, no parens
 (OUTPUT * a 2)       # legal, parens are valid
@@ -213,13 +213,13 @@ Here's an example of a simple guessing game, and how it should be parsed:
 ```
 
 ## EBNF
-If you are familiar with [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form), the following is Knight's EBNF in its entirety:
+If you are familiar with [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form), the following is Knight's EBNF in its entirety (where all repetition operators match greedily):
 ```ebnf
 (* A program is exactly one expression, with optional trailing comments/whitespace *)
 program := expr {blank} ;
 
 (* An expression may be surrounded by parenthesis *)
-expr := {blank} '(' {blank} bare_expr {blank} ')'
+expr := {blank} '(' expr {blank} ')'
       | {blank} bare_expr
       ;
 
@@ -279,7 +279,12 @@ DIGIT := "0" | "1" | "2" | "3" | "4"
 
 NON_SINGLE  := ? any character except single quote (') ? ;
 NON_DOUBLE  := ? any character except double quote (") ? ;
-WHITESPACE  := '\n' | '\t' | '\r' | ' ' ;
+WHITESPACE  := ? space (0x20, i.e. i.e. ' ') ?
+             | ? tab (0x09, i.e. '\t') ?
+             | ? carriage return (0x0d, i.e. '\r') ?
+             | ? newline (0x0a, i.e. '\n') ?
+             ;
+
 NON_NEWLINE := ? any character except newline ? ;
 ```
 
@@ -408,7 +413,7 @@ Notably, functions like [`?`](#fn-equals) and [`DUMP`](#fn-dump) do not require 
 # Variables
 All variables in Knight are global and last for the duration of the program; there are no function-local variables. This means that once a variable is assigned a value, the variable should be accessible at any point for the duration of the program. Also, like most runtime languages, variables are not typed—you can assign a string to a variable that previously held a block.
 
-Implementations are only required to support variables between 1 and 127 characters long, however they may choose to support longer. As is described in the [variable parsing](#parsing-variables) section, names must conform to the regex `/[a-z_][a-z0-9_]*/`.
+Implementations are only required to support variables between 1 and 127 characters long, however they may choose to support longer. As is described in the [variable parsing](#parsing-variables) section, names must conform to the regex `/[a-z_][a-z0-9_]{0,126}/`.
 
 ### Possible optimizations for Variables
 Note that while technically you're required to both have every variable accessible at all times _and_ able to be assigned every type, Knight supports no form of introspection or runtime evaluation (without optional extensions such as `EVAL` or `VALUE`). That is, there's no way at runtime to dynamically assign/lookup a variable. So, if you can prove that a variable is unused after a certain point, or is only assigned a specific type, you should feel free to perform optimizations.
@@ -472,7 +477,7 @@ DUMP NULL #=> null
 ```
 
 ### <a name=fn-empty-list></a> `@`
-The function `@` returns the an empty list.
+The function `@` returns the empty list.
 
 As discussed in the [Literals Functions](#literal-functions) section, `@` may either be interpreted as a function of arity 0, or a literal value—they're equivalent. See the section for more details.
 
@@ -486,7 +491,7 @@ The prompt function reads a line (terminated either by `\n` or end of file being
 
 It is considered **undefined behaviour** for there to be a problem reading a line from stdin (e.g, it's closed, permission issues, etc., but _not_ if EOF was reached—see the previous line).
 
-If is considered **undefined behaviour** if the line that's read in contains any characters that [are not supported in Knight](#required-encoding).
+It is considered **undefined behaviour** if the line that's read in contains any characters that [are not supported in Knight](#required-encoding).
 
 #### Examples
 Examples of how `PROMPT` functions (input (with escapes) on the left, result on the right):
@@ -583,7 +588,6 @@ Blocks can contain anything, not just functions
 
 ### <a name=fn-call></a> `CALL {block}`
 The pair to [`BLOCK`](#fn-block), `CALL` evaluates whatever `BLOCK` was given.
-When given a Block, executes the Block's inner value
 
 Just as [`BLOCK`](#fn-block) delays the execution of its argument, `CALL` should "resume execution" of the argument, evaluating as if the `BLOCK` were defined at the call site.
 
@@ -596,6 +600,8 @@ See [`BLOCK`'s examples](#fn-block-examples)
 Stops the entire Knight program with the given status code.
 
 It is **undefined behaviour** if the given status code is not within 0 to 127, inclusive. (However, since it is undefined behaviour, implementations are free to accept status codes outside this range.)
+
+Implementations must ensure that `stdout` is flushed before the program exits, and it is **undefined behaviour** if this flush does not succeed. (This flush is to ensure that programs which use [`DUMP`](#fn-dump)---which isn't required to flush stdout---can have their output visible upon exit.)
 
 #### Examples
 ```knight
@@ -638,14 +644,14 @@ bar
 ### <a name=fn-dump></a> `DUMP {integer,boolean,null,string,list}`
 Dumps a debugging representation of its argument to stdout, then returns its evaluated argument.
 
-This function is also used by the unit testing framework uses to ensure that implementations conform to the Knight specifications.
+This function is also used by the unit testing framework to ensure that implementations conform to the Knight specifications.
 
 This function writes the following to stdout, _without a trailing newline_:
 
 - **`integer`**: Its string representation.
 - **`boolean`**: Its string representation.
 - **`null`**: Just `null`.
-- **`string`**: A `"`, followed by the contents of the string, and ended with another `"`. The contents of the string should be verbatim, except for the following replacements:
+- **`string`**: A `"`, followed by the contents of the string, and ended with another `"`. The contents of the string should be written verbatim, except for the following replacements (or any additional ones implementations may decide on for representing characters outside Knight's character set):
 	- tab (`0x09`): `\t`
 	- newline (`0x0A`): `\n`
 	- carriage return (`0x0D`): `\r`
@@ -655,6 +661,8 @@ This function writes the following to stdout, _without a trailing newline_:
 - **All other types**: **undefined behaviour**
 
 Like [`OUTPUT`](#fn-output), it's **undefined behaviour** if there's any issues writing to stdout.
+
+Unlike `OUTPUT`, it is not required for this function to flush stdout, however implementations may do so if they wish.
 
 #### Examples
 ```knight
@@ -683,7 +691,7 @@ DUMP +@'\\3' #=> ["\\", "\\", "3"]
 ### <a name=fn-length></a> `LENGTH list`
 Returns the length of the argument when converted to a list.
 
-Note: The length of strings are the same as the length of their list coercion, as the list coercion returns a list of the chars in the string.
+Note: The length of strings is the same as the length of their list coercion, as the list coercion returns a list of the chars in the string.
 
 As Booleans do not have list conversions, it's **undefined behaviour** to pass a boolean to this function.
 
@@ -738,13 +746,13 @@ Implementations may feel free to extend `ASCII` to go beyond ASCII and even supp
 ASCII 38 # => "&"
 ASCII 59 # => ";"
 ASCII 10 # => <newline>
-ASCII 19 # undefined (19 isnt valid)
+ASCII 19 # undefined (19 isn't valid)
 
 ASCII "H"     # => 72
 ASCII "HELLO" # => 72
 ASCII "
 " # => 10
-ASCII "" # undefined (empty isnt valid)
+ASCII "" # undefined (empty isn't valid)
 ```
 
 ### <a name=fn-box></a> `, unchanged`
@@ -778,7 +786,7 @@ The return value of this function depends on its first argument's type:
 ### <a name=fn-tail></a> `] {string,list}`
 The return value of this function depends on its first argument's type:
 
-- **`String`**: Returns the a string with everything _but_ the first character. It is **undefined behaviour** for the string to be empty.
+- **`String`**: Returns a string with everything _but_ the first character. It is **undefined behaviour** for the string to be empty.
 - **`List`**: Returns a list with everything _but_ the first element. It is **undefined behaviour** for the list to be empty.
 - **All other types**: **undefined behaviour**
 
@@ -825,7 +833,7 @@ The return value of this function depends on its first argument's type:
 - ~1 4   #=> -5
 ```
 
-### <a name=fn-multiply></a> `* {integer,string,list} coerced` <!-- note: todo, coerced into integer? -->
+### <a name=fn-multiply></a> `* {integer,string,list} coerced`
 The return value of this function depends on its first argument's type:
 
 - **`Integer`**: The second argument is coerced to an integer, and multiplied with the first.
@@ -900,7 +908,7 @@ The return value of this function depends on its first argument's type:
 - **`Integer`**: Coerces the second argument to an integer, then returns whether the first is smaller than the second.
 - **`String`**: Coerces the second argument to a string, and then returns whether the first is lexicographically smaller than the second. See below for details on lexicographical comparisons.
 - **`Boolean`**: Coerces the second argument to a boolean, and returns whether the first is false and the second is true.
-- **`List`**: Coerces the second argument to a list, and then compares each element of the two, returning the whether the non-equal comparison is less than. If each element is equal, return whether the first list is smaller. (This is how most languages which define comparisons on lists/arrays do it.)
+- **`List`**: Coerces the second argument to a list, and then compares each element of the two (via the `<` operator, so element-by-element coercions are done), returning the whether the non-equal comparison is less than. If each element is equal, return whether the first list is smaller. (This is how most languages which define comparisons on lists/arrays do it.). T
 - **All other types**: **undefined behaviour**.
 
 Lexicographical comparisons should find the first non-equivalent character in each string and compare them based on their ASCII value (e.g. in `abcd` and `abde`, `c` and `d` would be compared), returning `true` if the first argument's character is smaller. If both strings have equivalent characters, then this function should return whether the first string has a smaller size than the second.
@@ -918,17 +926,16 @@ Lexicographical comparisons should find the first non-equivalent character in ea
 < @ x      # => always true for non-empty x
 < ,1 ,2    # => true, 1 < 2
 < +@13 ,2  # => true, 1 < 2
+< ,10 ,"2" # => true, since `10 < 2` (`"2"` is coerced)
 ```
 
 ### <a name=fn-greater-than></a> `> {integer,string,boolean,list} coerced`
-(This function is essentially the inverse of the [`<`](#fn-less-than) function.)
-
 The return value of this function depends on its first argument's type:
 
 - **`Integer`**: Coerces the second argument to an integer, then returns whether the first is larger than the second.
 - **`String`**: Coerces the second argument to a string, and then returns whether the first is lexicographically larger than the second. See [`<`](#fn-less-than) for details on Lexicographical comparisons.
 - **`Boolean`**: Coerces the second argument to a boolean, and returns whether the first is true and the second is false.
-- **`List`**: Coerces the second argument to a list, and then compares each element of the two, returning the whether the non-equal comparison is less than. If each element is equal, return whether the first list is larger. (This is how most languages which define comparisons on lists/arrays do it.)
+- **`List`**: Coerces the second argument to a list, and then compares each element of the two (via the `>` operator, so element-by-element coercions are done), returning the whether the non-equal comparison is greater than. If each element is equal, return whether the first list is larger. (This is how most languages which define comparisons on lists/arrays do it.). T
 - **All other types**: **undefined behaviour**.
 
 #### Examples
@@ -944,12 +951,15 @@ The return value of this function depends on its first argument's type:
 > @ x      # => always false regardless of `x`
 > ,1 ,2    # => false, 1 < 2
 > +@13 ,2  # => false, 1 < 2
+> ,10 ,"2" # => false, since `10 > 2` (`"2"` is coerced)
 ```
 
 ### <a name=fn-equals></a> `? {integer,string,boolean,null,list} unchanged`
 Unlike nearly every other function in Knight, this one does not automatically coerce its arguments—instead, it checks to see if arguments are the same type _and_ value. For example, `1` is equivalent to neither `"1"` nor `TRUE`.
 
 This function is only valid for the "basic types" (`Integer`, `String`, `Boolean`, `Null`, and `List`). Notably, it is **undefined behaviour** for either argument to be a `Block`.
+
+When comparing `List`s of elements, each element should be compared themselves via `?` (i.e. deep structural equality). Thus `? (,1) (,"1")` should be false, since `? 1 "1` is false.
 
 #### Examples
 ```knight
@@ -1020,7 +1030,7 @@ Unlike most functions, `Block`s can be passed as the second argument to `=`.
 = a 3       # => 3 (a is 3)
 * (= a 4) a # => 16 (a is 4)
 = a = b 3   # => 3 (a and b are both three; assignments can be chained)
-= "a" 4     # undefined, `"a"` isnt a variable
+= "a" 4     # undefined, `"a"` isn't a variable
 ```
 
 ### <a name=fn-while></a> `WHILE unevaluated unevaluated`
@@ -1062,7 +1072,7 @@ Unlike most functions, `Block`s can be passed as either the second or third argu
 ```knight
 IF @ "nonempty" "empty"    # => "empty"
 IF 1 2 3                   # => 2
-IF FALSE QUIT 1 "!"        # => "!"; it wont quit.
+IF FALSE QUIT 1 "!"        # => "!"; it won't quit.
 IF "0" TRUE QUIT 1         # => true
 ```
 
@@ -1127,7 +1137,7 @@ This section describes some _entirely optional_ extensions that Knight implement
 
 Again, **absolutely nothing described in this section is required by the Knight specifications**. Knight programs that want to be maximally portable shouldn't assume any of these are implemented.
 
-Note that, asides from the `X` function, Knight reserves the right to use any upper case letter or symbol as a function name in future revisions of the specifications. (However, I don't see that happening.)
+Note that, aside from the `X` function, Knight reserves the right to use any upper case letter or symbol as a function name in future revisions of the specifications. (However, I don't see that happening.)
 
 ## <a name=ext-command-line-arguments></a> Command Line Arguments
 While not strictly required, (because not every implementation language can access command-line arguments—such as Knight itself), there is a standardized set of command-line options that most Knight implementations follow:
@@ -1241,8 +1251,8 @@ A few other ideas:
 
 # /code/knight/main.kn
 ; USE "/code/knight/greet.kn" # if no relative files
-; USE "greeting.kn"           # if relative files
-; USE "greeting"              # if omit extension
+; USE "greet.kn"              # if relative files
+; USE "greet"                 # if omit extension
 # (Only import the file once if skipping duplicates)
 
 ; = greeting "Hello"
@@ -1288,7 +1298,7 @@ How are you?"
 ```
 Implementations could opt to allow for `` X" `` strings, which both include escape sequences _and_ perform string interpolation.
 
-Example:
+#### Example
 ```knight
 OUTPUT X"{greeting}, {name}, aged {age}!\nHow are you?"
 ```
@@ -1296,9 +1306,9 @@ OUTPUT X"{greeting}, {name}, aged {age}!\nHow are you?"
 ### <a name=ext-list-literal></a> `{ ... }`: List Literal
 As you're probably aware, Knight doesn't have list literals: Instead you must use `,` to build up lists or `+@` only with strings and small integers.
 
-Since Knight doesn't use `{` and `}`, implementations could use them as the deliminators for a list literal. However, since these symbols would be parsed much more differently than anything in vanilla Knight, this extension might not be possible for some host languages.
+Since Knight doesn't use `{` and `}`, implementations could use them as the delimiters for a list literal. However, since these symbols would be parsed differently than anything in vanilla Knight, this extension might not be possible for some host languages.
 
-Example:
+#### Examples
 ```
 ? ,1      {1}     # => true
 ? +@123   {1 2 3} # => true
@@ -1311,9 +1321,9 @@ These extensions are additional types implementations could define.
 ### <a name=ext-floats></a> Floats
 Knight's only native number type is the [integer](#integer). Additionally, Knight does not use the `.` symbol at all. Implementations could introduce a float data type, using the `.` for float literals (eg `1.0`).
 
-They could follow similar conversion rules as integers (such as adding something to a float converts the second argument to a float). One thing to be careful about is to not have `^` or `/` return floats if the first argument is an integer, as that'd make the program no longer spec compliant. Instead, you could overload `^` and `/` so that if the first argument is a float, the return value is a float.
+They could follow similar conversion rules as integers (such as adding something to a float converts the second argument to a float). One thing to be careful about is to not have `^` or `/` return floats if the first argument is an integer, as that'd make the implementation no longer spec compliant. Instead, you could overload `^` and `/` so that if the first argument is a float, the return value is a float.
 
-Example:
+#### Examples
 ```
 OUTPUT 1.2           # prints 1.2
 OUTPUT +0.1 123      # prints 123.1
@@ -1329,7 +1339,7 @@ Knight doesn't have a builtin concept of map. While you can emulate them with li
 
 Implementations could use, for example, the `{ key X: value ... }` syntax for map literals. (You could disambiguate this from list literals because the `value`s of a map would all begin with the `X:` operator).
 
-Example:
+#### Examples
 ```
 {}                  # => empty map
 {1 X: 2}            # => a map of just 1 to 2
@@ -1362,7 +1372,7 @@ In Knight, all `BLOCK`s operate exclusively upon global variables, making it unw
 
 Implementations could choose to implement a "method" type, which would be passed parameters as local variables: These variables would then not overwrite global variables with the same name, and wouldn't be visible to blocks/methods the method calls.
 
-Example:
+#### Examples
 ```
 # Since `{` is not a part of the Knight spec, let's use it to
 # define arguments if it's after `BLOCK`
