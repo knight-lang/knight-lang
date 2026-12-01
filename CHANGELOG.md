@@ -6,6 +6,8 @@
 5. Made it clear that `LENGTH TRUE` and `LENGTH FALSE` is undefined behaviour.
 6. Lots of minor formatting tweaks and spelling corrections
 7. Updated EBNF to exactly specify when comments and blank are allowed
+8. Added required upper bound for expression nesting: 216
+8. Added required upper bound for `CALL` chains (i.e. stacksize): 1024
 
 # Knight 3.0.0 Changelog from Knight 2.0.1
 See `knight-3.0-changelog.md` for the complete list

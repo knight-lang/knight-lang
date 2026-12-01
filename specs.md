@@ -288,6 +288,24 @@ WHITESPACE  := ? space (0x20, i.e. i.e. ' ') ?
 NON_NEWLINE := ? any character except newline ? ;
 ```
 
+## Expression Nesting Depth
+Knight implementations are required to be able to parse, at a minimum, programs with an expression nesting depth of 256. This means that branches of expressions can only nest so deeply. Here's an example:
+```
+;             # <-- depth = 1
+	OUTPUT    # <-- depth = 2
+		+     # <-- depth = 3
+			4 # <-- depth = 4
+			5 # <-- depth = 4
+	:         # <-- depth = 2
+        DUMP  # <-- depth = 3
+        	6 # <-- depth = 4
+```
+
+It is considered **undefined behaviour** for a Knight program's source code to have a nesting depth over this limit.
+
+> [!WARNING]
+> This nesting depth includes the [`:`](#fn-noop) function: While most implementations will treat it as whitespace, strictly compliant Knight programs cannot rely on this fact, and must count `:` as part of the nesting depth. Put another way, ``knight -e "$(printf %256 '' | tr ' ' :)1"`` is **undefined behaviour**.
+
 # Types
 Knight only has a handful of types: [Integer](#integer), [String](#string), [Boolean](#boolean), [Null](#null), [List](#list), and [Block](#block). All types in Knight are **immutable**, including strings and lists.
 
@@ -539,6 +557,22 @@ The `BLOCK` function is intended to be used to create user-defined "functions". 
 (Implementation Note: For most implementations, `BLOCK` can be implemented as just returning its argument, and `CALL` evaluates its argument to get the block, then evaluates the block's body.)
 
 See the [Block type](#block) for exact semantics of how to use `BLOCK`'s return value.
+
+### Call Stack Depth
+While vanilla Knight does not have any concept of a "stackframe" (no local variables/parameters, no `return`, etc.), implementations must be able to support at least **1024** recursive `CALL`s (though they're welcome to support more).
+
+It is **undefined behaviour** for a Knight program to run `CALL` when there are 1024 previously `CALL`s waiting for their executed argument to return.
+
+Here's an example:
+```knight
+# A program to recursively call itself
+; = recursive BLOCK
+	: & (= n (- n 1))
+		: CALL recursive
+
+; = n 1024 # If this were increased to 1025, it would be undefined behaviour
+: CALL recursive
+```
 
 #### See Also
 The [Local Variables](#ext-local-variables) and [Methods](#ext-methods) extensions, for implementations that want to try their hand making `BLOCK`s easier to use.

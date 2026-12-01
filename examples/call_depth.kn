@@ -1,0 +1,5 @@
+# A program to see how deep your implementation's callstack goes
+; = n 1
+: CALL = fn BLOCK
+	; OUTPUT = n + n 1
+	: CALL fn
