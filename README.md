@@ -4,7 +4,7 @@ Specifically designed to be easily implemented, Knight is a minimalistic program
 Unofficial tagline: "Knight: Write once, run everywhere, because every supports Knightin some way."
 
 ## Overview
-Knight's design is the opposite of most programming languages: Instead of making the user's life easier by giving them powerful abstractions, Knight makes the *implementation writer's life* life easier by markign ltos of things as UB.
+Knight's design is the opposite of most programming languages: Instead of making the user's life easier by giving them powerful abstractions, Knight makes the *implementation writer's life* life easier by marking lots of things as UB.
 
 <!--
 
@@ -14,7 +14,7 @@ Designed with ease-of-implementation in mind, Knight is a minimalistic programmi
 
 Knight is a minimalistic programming language *designed* to be easily implemetned.
 
-
+-->
 
 Knight is a minimalistic programming language designed to be easily implementable in a variety of languages. While it _is_ a fully-functional programming language, it's main purpose is to be a somewhat-easy-to-implement language.
 
