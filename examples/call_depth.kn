@@ -1,5 +1,8 @@
-# A program to see how deep your implementation's callstack goes
-; = n 1
-: CALL = fn BLOCK
-	; OUTPUT = n + n 1
-	: CALL fn
+# A program to see how deep your implementation's callstack goes. This program
+# is actually **undefined behaviour**, since it goes beyond the callstack
+# size specified in the specs (1024)
+: = recursive BLOCK
+	; OUTPUT (= depth + depth 1)
+	: CALL recursive
+; = depth 0
+: CALL recursive

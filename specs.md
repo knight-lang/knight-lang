@@ -164,7 +164,7 @@ The list of required functions are as follows. Implementations may define additi
 Short note on the `TRUE`/`FALSE`/`NULL`/`@` functions: As they are functions that take no arguments and simply return a value (true, false, null, and an empty list, respectively), they can be instead interpreted as literals. That is, there's no functional difference between parsing `TRUE` as a function that returns `true` when executed and parsing `TRUE` simply as the true value.
 
 ### Implementation-Defined Functions
-Implementations may define their own functions, as long as they start with an upper-case letter or a symbol. Note that the `X` function name is explicitly reserved for extensions. See [Extensions](#extensions) for more details.
+Implementations may define their own functions that go beyond what the Knight specs specify. Note that the `X` function name is explicitly reserved for extensions. See [Extensions](#extensions) for more details.
 
 ## Parenthesis Groupings
 Because Knight is a polish-notation language with only fixed-arity functions (see [Functions](#functions)), grouping is not at all required to make valid programs. But writing large Knight programs can get a bit difficult, as a single mistake can lead to the parser misinterpreting everything. So, as an aid, the left and right round parenthesis (`0x28` and `0x29`, i.e. `(` and `)`) can be used to enclose expressions. It is **undefined behaviour** for these parentheses to not enclose a single expression.
@@ -213,7 +213,7 @@ Here's an example of a simple guessing game, and how it should be parsed:
 ```
 
 ## EBNF
-If you are familiar with [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form), the following is Knight's EBNF in its entirety (where all repetition operators match greedily):
+If you are familiar with [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form), the following is standards Knight's EBNF in its entirety (where all repetition operators match greedily):
 ```ebnf
 (* A program is exactly one expression, with optional trailing comments/whitespace *)
 program := expr {blank} ;
@@ -279,7 +279,7 @@ DIGIT := "0" | "1" | "2" | "3" | "4"
 
 NON_SINGLE  := ? any character except single quote (') ? ;
 NON_DOUBLE  := ? any character except double quote (") ? ;
-WHITESPACE  := ? space (0x20, i.e. i.e. ' ') ?
+WHITESPACE  := ? space (0x20, i.e. ' ') ?
              | ? tab (0x09, i.e. '\t') ?
              | ? carriage return (0x0d, i.e. '\r') ?
              | ? newline (0x0a, i.e. '\n') ?
@@ -288,23 +288,28 @@ WHITESPACE  := ? space (0x20, i.e. i.e. ' ') ?
 NON_NEWLINE := ? any character except newline ? ;
 ```
 
-## Expression Nesting Depth
+> [!NOTE]
+> Like everything else in Knight, implementations are free to expand upon the syntax if they want
+> to—they just need to be cautious and ensure they still parse strictly compliant Knight programs.
+
+## <a name=expression-nesting-depth></a> Expression Nesting Depth
 Knight implementations are required to be able to parse, at a minimum, programs with an expression nesting depth of 256. This means that branches of expressions can only nest so deeply. Here's an example:
-```
+```knight
 ;             # <-- depth = 1
-	OUTPUT    # <-- depth = 2
-		+     # <-- depth = 3
-			4 # <-- depth = 4
-			5 # <-- depth = 4
-	:         # <-- depth = 2
+    OUTPUT    # <-- depth = 2
+        +     # <-- depth = 3
+            4 # <-- depth = 4
+            5 # <-- depth = 4
+    :         # <-- depth = 2
         DUMP  # <-- depth = 3
-        	6 # <-- depth = 4
+            6 # <-- depth = 4
 ```
+This depth is strictly just the depth of expressions at parse-time, and has no effect on runtime semantics whatsoever (but also see [Call Stack Depth](#call-stack-depth))—so parentheses and comments do not count towards it.
 
 It is considered **undefined behaviour** for a Knight program's source code to have a nesting depth over this limit.
 
 > [!WARNING]
-> This nesting depth includes the [`:`](#fn-noop) function: While most implementations will treat it as whitespace, strictly compliant Knight programs cannot rely on this fact, and must count `:` as part of the nesting depth. Put another way, ``knight -e "$(printf %256 '' | tr ' ' :)1"`` is **undefined behaviour**.
+> This nesting depth includes the [`:`](#fn-noop) function: While most implementations will treat it as whitespace, strictly compliant Knight programs cannot rely on this fact, and must count `:` as part of the nesting depth. Put another way, ``knight -e "$(printf %256s '' | tr ' ' :)1"`` is **undefined behaviour**.
 
 # Types
 Knight only has a handful of types: [Integer](#integer), [String](#string), [Boolean](#boolean), [Null](#null), [List](#list), and [Block](#block). All types in Knight are **immutable**, including strings and lists.
@@ -335,7 +340,6 @@ All implementations must be able to represent all integers within the range `-21
 > [!TIP]
 > Implementations are only required to support up to 32 bit integers, but can go beyond.
 
-
 Note that all mathematical operations in Knight that would cause over/underflow for integers is considered **undefined behaviour**. This allows for implementations to freely use larger integer sizes and not have to worry about wraparounds.
 
 ### <a name=integer-contexts></a> Contexts
@@ -346,7 +350,7 @@ Note that all mathematical operations in Knight that would cause over/underflow 
 - **boolean**: In boolean contexts, zero becomes `false`, and all other integers (ie nonzero) become `true`.
 - **list**: In list contexts, the digits of the integer should be returned order of most significant to least significant. For example, `DUMP +@123` prints `[1, 2, 3]`. Converting negative integers to a list is **undefined behaviour**.
 
-## String
+## <a name=string></a> String
 Strings in Knight are like strings in most other languages, albeit a bit simpler: They're immutable (like all types within Knight), and are _only_ required to be able to represent a [specific subset of ASCII](#required-encoding). Implementations are free to support more characters (e.g. all of ASCII, or Unicode), but this is not required.
 
 ### <a name=string-bounds></a> String Length Bounds
@@ -360,7 +364,7 @@ While rare in practice, it is **undefined behaviour** for Knight programs to att
 - **boolean**: In boolean contexts, only empty strings are `false`. All other strings (ie nonempty) are `true`, including things like `"0"`.
 - **list**: In list contexts, the characters of the string should be returned, with each element of the list being a string containing just that character. (For example, `DUMP +@"abc"` prints `["a", "b", "c"]`.)
 
-## Boolean
+## <a name=boolean></a> Boolean
 The boolean type in Knight has two variants: `false` and `true`. These two values are used to indicate truthiness within Knight, and is the type that's converted to within boolean contexts.
 
 ### <a name=boolean-contexts></a> Contexts
@@ -371,7 +375,7 @@ The boolean type in Knight has two variants: `false` and `true`. These two value
 - **boolean**: In boolean contexts, the boolean itself is simply returned.
 - **list**: Converting a boolean to a list is **undefined behaviour**.
 
-## Null
+## <a name=null></a> Null
 The `null` type is used to indicate the absence of a value within Knight, and is the return value of some functions (such as `OUTPUT` and `WHILE`). While it does have conversions defined for all contexts, no conversions _into_ `null` exist.
 
 ### <a name=null-contexts></a> Contexts
@@ -382,7 +386,7 @@ The `null` type is used to indicate the absence of a value within Knight, and is
 - **boolean**: In boolean contexts, null becomes `false`.
 - **list**: In list contexts, null becomes an empty list.
 
-## List
+## <a name=list></a> List
 Lists are the only container type defined in Knight. Like most runtime languages, lists in Knight are heterogeneous—that is, the same list must be able to hold multiple types (e.g. both an integer and a string). Additionally, like strings, lists are entirely immutable: All operations that would normally modify a list in other languages simply returns a new list in Knight. Lastly, a list is a datatype with an order; ie, list elements retain the order in which they are. (e.g. `[ list` should always give you the same element for nonempty lists).
 
 While rare in practice, it is **undefined behaviour** for Knight programs to attempt to create lists with a length larger than [the maximum value for integers](#integer-bounds). (Thus, `LENGTH list` will always have a well-defined result.)
@@ -391,9 +395,20 @@ While rare in practice, it is **undefined behaviour** for Knight programs to att
 (See [here](#evaluation-contexts) for more details on contexts.)
 
 - **integer**: In integer contexts, lists return their length.
-- **string**: In string contexts, lists should have their elements converted to a string, with a newline inserted between each element. (This is the same as calling the [`^` operator](#fn-power) with a newline as the second argument). Because of this, an empty list becomes an empty string, and a list of just one element becomes just that element's string value.
+- **string**: In string contexts, lists should have their elements converted to a string, with a newline inserted between each element. (This is the same as calling the [`^` operator](#fn-power) with a newline as the second argument). Because of this, an empty list becomes an empty string, and a list of just one element becomes just that element's string value. As [Block](#block)s have no String conversion defined, it is **undefined behaviour** to convert a list to a string if it contains any blocks.
 - **boolean**: In boolean contexts, empty lists return `false`, and all other (i.e. nonempty) lists return true.
 - **list**: In list contexts, the list itself is simply returned.
+
+### Undefined operations for Lists containing Blocks
+Because [Block](#block)s have very few operations defined on them, it is considered **undefined behaviour** to use a list that contains a block in any of the following functions, regardless of whether it would be accessed or not.:
+
+- As the sole argument to [`DUMP`](#fn-dump), as blocks do not have a `DUMP` format
+- As the sole argument to [`OUTPUT`](#fn-output), as blocks don't have a string conversion defined.
+- As the second argument to [`+`](#fn-add), when the first is a string, as blocks don't have a string conversion defined.
+- As the first argument to [`^`](#fn-power), as blocks don't have a string conversion defined.
+- As either the first or second argument to [`?`](#fn-equals), [`<`](#fn-less-than), or [`>`](#fn-greater-than), as you cannot compare/check for equality of `BLOCK`s, even if the block would never be compared. For example, `? (+ ,1 ,BLOCK foo) (+ ,0, BLOCK foo)` is **undefined behaviour**, because even though `1 != 0` (and thus no further checking of arguments is required), you still are comparing lists with blocks in them.
+
+Every other operation on Lists (such as [`+`](#fn-add) where the first argument is a list, [`[`](#fn-heaed), etc) is permitted.
 
 ### List Literals
 Due to Knight's fixed-arity syntax, base Knight does not have list literals (although there's [an extension](#ext-list-literal) to add it in). There's generally three ways to create lists in Knight:
@@ -412,14 +427,14 @@ Due to Knight's fixed-arity syntax, base Knight does not have list literals (alt
 	: = list + list ,LENGTH list # add the length of the list to it.
 ```
 
-## Block
+## <a name=block></a> Block
 The black sheep of Knight's types, the Block type is created in exactly one way: The return value of the `BLOCK` function. Blocks are used to delay execution of a piece of code until later, which acts as sort of a poor-man's function. The only way to execute a block's body is through the `CALL` function, which accepts only a single argument: the block to execute. Blocks do not take arguments, as all arguments are global variables.
 
 ### <a name=block-contexts></a> Contexts
 The Block type does not have any contexts defined. Attempting to coerce a Block into anything results in **undefined behaviour**.
 
 ### Valid functions for Blocks
-Because blocks aren't allowed to be used in any contexts, there's only a handful of places they may be used. Attempting to use them anywhere else is considered **undefined behaviour**
+Because blocks aren't allowed to be used in any contexts, there's only a handful of places they may be used. Attempting to use them anywhere else is considered **undefined behaviour**.
 
 - The sole argument to [`:`](#fn-noop), [`BLOCK`](#fn-block) itself (ie `BLOCK BLOCK ...`), [`CALL`](#fn-call), and [`,`](#fn-box).
 - The second argument to [`=`](#fn-assign), [`&`](#fn-and), [`|`](#fn-or), or [`WHILE`](#fn-while)
@@ -467,7 +482,7 @@ Some functions also express their arguments via `{...}` (eg `ASCII {string,integ
 ### <a name=fn-true></a> `TRUE`
 The function `TRUE` returns the true boolean value.
 
-As discussed in the [Literals Functions](#literal-functions) section, `TRUE` may either be interpreted as a function of arity 0, or a literal value—they're equivalent. See the section for more details.
+As discussed in the [Literal Functions](#literal-functions) section, `TRUE` may either be interpreted as a function of arity 0, or a literal value—they're equivalent. See the section for more details.
 
 #### Example
 ```knight
@@ -477,7 +492,7 @@ DUMP TRUE #=> true
 ### <a name=fn-false></a> `FALSE`
 The function `FALSE` returns the false boolean value.
 
-As discussed in the [Literals Functions](#literal-functions) section, `FALSE` may either be interpreted as a function of arity 0, or a literal value—they're equivalent. See the section for more details.
+As discussed in the [Literal Functions](#literal-functions) section, `FALSE` may either be interpreted as a function of arity 0, or a literal value—they're equivalent. See the section for more details.
 
 #### Example
 ```knight
@@ -487,7 +502,7 @@ DUMP FALSE #=> false
 ### <a name=fn-null></a> `NULL`
 The function `NULL` returns the null value.
 
-As discussed in the [Literals Functions](#literal-functions) section, `NULL` may either be interpreted as a function of arity 0, or a literal value—they're equivalent. See the section for more details.
+As discussed in the [Literal Functions](#literal-functions) section, `NULL` may either be interpreted as a function of arity 0, or a literal value—they're equivalent. See the section for more details.
 
 #### Example
 ```knight
@@ -497,7 +512,7 @@ DUMP NULL #=> null
 ### <a name=fn-empty-list></a> `@`
 The function `@` returns the empty list.
 
-As discussed in the [Literals Functions](#literal-functions) section, `@` may either be interpreted as a function of arity 0, or a literal value—they're equivalent. See the section for more details.
+As discussed in the [Literal Functions](#literal-functions) section, `@` may either be interpreted as a function of arity 0, or a literal value—they're equivalent. See the section for more details.
 
 #### Example
 ```knight
@@ -513,20 +528,20 @@ It is considered **undefined behaviour** if the line that's read in contains any
 
 #### Examples
 Examples of how `PROMPT` functions (input (with escapes) on the left, result on the right):
-```
+```text
 hello\n           #=> "hello"
 hello\r\n         #=> "hello"
 hello\r\r\n       #=> "hello\r"
 hello\rworld\r\n  #=> "hello\rworld"
 hello\r\r\r<eof>  #=> "hello\r\r\r"
 hello<eof>        #=> "hello"
-<eof>             #=> NULL
+<eof>             #=> null
 ```
 
 ### <a name=fn-random></a> `RANDOM`
 This function must return a (pseudo-) random integer between 0 and—at a minimum—32767 (`0x7fff`). Implementations are free to return a larger random integer if they desire; however, all random integers must be zero or positive.
 
-Note that `RANDOM` _should_ return different integers between subsequent calls and program executions, although this isn't strictly verifiable by virtue of how random integers work. Regardless, programs should attempt to use a somewhat unique seed for every program run (e.g. a simple `srand(time(NULL))` is sufficient).
+Note that `RANDOM` _should_ return different integers between subsequent calls and program executions, although this isn't strictly verifiable by virtue of how random integers work. Regardless, implementations should attempt to use a somewhat unique seed for every program run (e.g. a simple `srand(time(NULL))` is sufficient).
 
 #### Examples
 ```knight
@@ -558,22 +573,6 @@ The `BLOCK` function is intended to be used to create user-defined "functions". 
 
 See the [Block type](#block) for exact semantics of how to use `BLOCK`'s return value.
 
-### Call Stack Depth
-While vanilla Knight does not have any concept of a "stackframe" (no local variables/parameters, no `return`, etc.), implementations must be able to support at least **1024** recursive `CALL`s (though they're welcome to support more).
-
-It is **undefined behaviour** for a Knight program to run `CALL` when there are 1024 previously `CALL`s waiting for their executed argument to return.
-
-Here's an example:
-```knight
-# A program to recursively call itself
-; = recursive BLOCK
-	: & (= n (- n 1))
-		: CALL recursive
-
-; = n 1024 # If this were increased to 1025, it would be undefined behaviour
-: CALL recursive
-```
-
 #### See Also
 The [Local Variables](#ext-local-variables) and [Methods](#ext-methods) extensions, for implementations that want to try their hand making `BLOCK`s easier to use.
 
@@ -584,7 +583,7 @@ Blocks defer execution
 ; OUTPUT CALL random_0_to_9 #=> 3
 : OUTPUT CALL random_0_to_9 #=> 5
 ```
-For implementations that support matching `()`, they're useful to ensure `BLOCK`s contain exactly one statement:\
+For implementations that support matching `()`, they're useful to ensure `BLOCK`s contain exactly one statement:
 ```knight
 ; = get_name BLOCK (
 	; OUTPUT "What is your name?"
@@ -626,6 +625,23 @@ The pair to [`BLOCK`](#fn-block), `CALL` evaluates whatever `BLOCK` was given.
 Just as [`BLOCK`](#fn-block) delays the execution of its argument, `CALL` should "resume execution" of the argument, evaluating as if the `BLOCK` were defined at the call site.
 
 Calling this function with anything other than [`BLOCK`](#fn-block)'s return value is considered **undefined behaviour**.
+
+#### <a name=call-stack-depth></a> Call Stack Depth
+While vanilla Knight does not have any concept of a "stackframe" (no local variables/parameters, no `return`, etc.), implementations must be able to support at least **1024** recursive `CALL`s (though they're welcome to support more).
+
+It is **undefined behaviour** for a Knight program to run `CALL` when there are 1024 previous `CALL`s waiting for their executed argument to return.
+
+Here's an example:
+```knight
+# A program to recursively call itself
+; = recursive BLOCK
+	: & (= n (- n 1))
+		: CALL recursive
+
+; = n 1024 # If this were increased to 1025, it would be undefined behaviour
+: CALL recursive
+```
+
 
 #### Examples
 See [`BLOCK`'s examples](#fn-block-examples)
@@ -893,7 +909,7 @@ The return value of this function depends on its first argument's type:
 - **All other types**: **undefined behaviour**
 
 #### Examples
-```
+```knight
 / 7 3    # => 2
 / ~5 2   # => -2
 / 5 "-3" # => -1
@@ -907,7 +923,7 @@ The return value of this function depends on its first argument's type:
 - **All other types**: **undefined behaviour**
 
 #### Examples
-```
+```knight
 % 7 3    # => 1
 % 10 5   # => 0
 % 5 10   # => 5
@@ -924,28 +940,37 @@ The return value of this function depends on its first argument's type:
 
 #### Examples
 ```knight
-^ 0 0   # 1
-^ 0 1   # 0
-^ 2 0   # 1
-^ ~5 9  # -1953125
+^ 0 0   #=> 1
+^ 0 1   #=> 0
+^ 2 0   #=> 1
+^ ~5 9  #=> -1953125
 ^ 10 10 # undefined, too large
 ^ 10 ~1 # undefined, negative exponent
 
-^ @ "!"       # "", joining empty list yields nothing
-^ ,12 "!"     # "12", no elements to separate
-^ (+@123) "!" # "1!2!3"
+^ @ "!"       #=> "", joining empty list yields nothing
+^ ,12 "!"     #=> "12", no elements to separate
+^ (+@123) "!" #=> "1!2!3"
 ```
 
 ### <a name=fn-less-than></a> `< {integer,string,boolean,list} coerced`
 The return value of this function depends on its first argument's type:
 
 - **`Integer`**: Coerces the second argument to an integer, then returns whether the first is smaller than the second.
-- **`String`**: Coerces the second argument to a string, and then returns whether the first is lexicographically smaller than the second. See below for details on lexicographical comparisons.
+- **`String`**: Coerces the second argument to a string, and then returns whether the first is lexicographically smaller than the second. See [Comparing Strings](#comparing-strings) for details on lexicographical comparisons.
 - **`Boolean`**: Coerces the second argument to a boolean, and returns whether the first is false and the second is true.
-- **`List`**: Coerces the second argument to a list, and then compares each element of the two (via the `<` operator, so element-by-element coercions are done), returning the whether the non-equal comparison is less than. If each element is equal, return whether the first list is smaller. (This is how most languages which define comparisons on lists/arrays do it.). T
+- **`List`**: Coerces the second argument to a list, and then compares each element of the two sequentially, returning whether the first argument is smaller. See [Comparing Lists](#comparing-lists) for details on list comparisons.
 - **All other types**: **undefined behaviour**.
 
+#### <a name=comparing-strings> Comparing Strings
 Lexicographical comparisons should find the first non-equivalent character in each string and compare them based on their ASCII value (e.g. in `abcd` and `abde`, `c` and `d` would be compared), returning `true` if the first argument's character is smaller. If both strings have equivalent characters, then this function should return whether the first string has a smaller size than the second.
+
+#### <a name=comparing-lists> Comparing Lists
+To compare lists, perform the following operations:
+1. Coerce the second argument into a List.
+2. Compare corresponding elements from left to right using `>` and `<`. If an element in the first list is smaller than its counterpart, the first list is smaller and `<` returns true. If it is larger, `<` returns false. If neither comparison is true, continue to the next pair.
+3. Compare only as many pairs as there are elements in the shorter list of the two. If all compared pairs are equal, the shorter list is smaller, and if they have equal lengths then neither is smaller.
+
+Note that it is **undefined behaviour** for either list to contain a [Null](#null) or a [Block](#block), regardless of whether they're actually compared (which can happen when earlier elements were marked as unequal).
 
 #### Examples
 ```knight
@@ -960,16 +985,16 @@ Lexicographical comparisons should find the first non-equivalent character in ea
 < @ x      # => always true for non-empty x
 < ,1 ,2    # => true, 1 < 2
 < +@13 ,2  # => true, 1 < 2
-< ,10 ,"2" # => true, since `10 < 2` (`"2"` is coerced)
+< ,10 ,"2" # => false, since `10 > 2` (`"2"` is coerced)
 ```
 
 ### <a name=fn-greater-than></a> `> {integer,string,boolean,list} coerced`
 The return value of this function depends on its first argument's type:
 
 - **`Integer`**: Coerces the second argument to an integer, then returns whether the first is larger than the second.
-- **`String`**: Coerces the second argument to a string, and then returns whether the first is lexicographically larger than the second. See [`<`](#fn-less-than) for details on Lexicographical comparisons.
+- **`String`**: Coerces the second argument to a string, and then returns whether the first is lexicographically larger than the second. See [Comparing Strings](#comparing-strings) for details on lexicographical comparisons.
 - **`Boolean`**: Coerces the second argument to a boolean, and returns whether the first is true and the second is false.
-- **`List`**: Coerces the second argument to a list, and then compares each element of the two (via the `>` operator, so element-by-element coercions are done), returning the whether the non-equal comparison is greater than. If each element is equal, return whether the first list is larger. (This is how most languages which define comparisons on lists/arrays do it.). T
+- **`List`**: Coerces the second argument to a list, and then compares each element of the two sequentially, returning whether the first argument is larger. See [Comparing Lists](#comparing-lists) for details on list comparisons.
 - **All other types**: **undefined behaviour**.
 
 #### Examples
@@ -985,7 +1010,7 @@ The return value of this function depends on its first argument's type:
 > @ x      # => always false regardless of `x`
 > ,1 ,2    # => false, 1 < 2
 > +@13 ,2  # => false, 1 < 2
-> ,10 ,"2" # => false, since `10 > 2` (`"2"` is coerced)
+> ,10 ,"2" # => true, since `10 > 2` (`"2"` is coerced)
 ```
 
 ### <a name=fn-equals></a> `? {integer,string,boolean,null,list} unchanged`
@@ -993,7 +1018,7 @@ Unlike nearly every other function in Knight, this one does not automatically co
 
 This function is only valid for the "basic types" (`Integer`, `String`, `Boolean`, `Null`, and `List`). Notably, it is **undefined behaviour** for either argument to be a `Block`.
 
-When comparing `List`s of elements, each element should be compared themselves via `?` (i.e. deep structural equality). Thus `? (,1) (,"1")` should be false, since `? 1 "1` is false.
+When comparing `List`s of elements, each element should be compared themselves via `?` (i.e. deep structural equality). Thus `? (,1) (,"1")` should be false, since `? 1 "1"` is false.
 
 #### Examples
 ```knight
@@ -1158,6 +1183,7 @@ SET "abcd" 2 0 "!"  # => "ab!cd" (inserts before index `2`)
 SET "abcd" 1 2 TRUE # => "atrued" (replaces range)
 SET "abcd" 0 2 @    # => "cd" (deletes range; @ to string is empty)
 ```
+
 ```knight
 SET @ 0 0 "Hello"        # => list of "H", "e", "l", "l", and "o"
 SET (+@1234) 2 1 ,9      # => list of 1, 2, 9, and 4 (replaces)
@@ -1278,7 +1304,7 @@ A few other ideas:
 - Only accept static strings at the top of a file
 
 #### Examples
-```
+```knight
 # /code/knight/greet.kn
 : = greet BLOCK
 	: OUTPUT ++ greeting ", " place
@@ -1309,13 +1335,13 @@ _This function was previously a required function; it is now an optional extensi
 This function would convert its argument to a string, and then execute it as a Knight program. (Of course, the string should be valid Knight; if it wasn't, it'd be undefined behaviour.)
 
 This function would act _as if_ its invocation were replaced by the contents of the string, e.g.:
-```
+```knight
 ; = a 3
 ; = bar "* a 4"
 : OUTPUT + "a*4=" (EVAL bar)
 ```
 should be equivalent to
-```
+```knight
 ; = a 3
 ; = bar "* a 4"
 : OUTPUT + "a*4=" (* a 4)
@@ -1343,7 +1369,7 @@ As you're probably aware, Knight doesn't have list literals: Instead you must us
 Since Knight doesn't use `{` and `}`, implementations could use them as the delimiters for a list literal. However, since these symbols would be parsed differently than anything in vanilla Knight, this extension might not be possible for some host languages.
 
 #### Examples
-```
+```knight
 ? ,1      {1}     # => true
 ? +@123   {1 2 3} # => true
 ? +,1,"a" {1 "a"} # => true
@@ -1358,7 +1384,7 @@ Knight's only native number type is the [integer](#integer). Additionally, Knigh
 They could follow similar conversion rules as integers (such as adding something to a float converts the second argument to a float). One thing to be careful about is to not have `^` or `/` return floats if the first argument is an integer, as that'd make the implementation no longer spec compliant. Instead, you could overload `^` and `/` so that if the first argument is a float, the return value is a float.
 
 #### Examples
-```
+```knight
 OUTPUT 1.2           # prints 1.2
 OUTPUT +0.1 123      # prints 123.1
 OUTPUT / (+0.0 10) 4 # prints 2.5
@@ -1369,17 +1395,17 @@ OUTPUT XNAN # prints "NaN" or something
 ```
 
 ### <a name=ext-map></a> Maps
-Knight doesn't have a builtin concept of map. While you can emulate them with lists of length-two lists, it's a bit kludgy to do. Implementations could define their own map type which could be more easily used
+Knight doesn't have a builtin concept of map. While you can emulate them with lists of length-two lists, it's a bit kludgy to do. Implementations could define their own map type which could be more easily used.
 
-Implementations could use, for example, the `{ key X: value ... }` syntax for map literals. (You could disambiguate this from list literals because the `value`s of a map would all begin with the `X:` operator).
+Implementations could use, for example, the `{ key X= value ... }` syntax for map literals. (You could disambiguate this from list literals because the `value`s of a map would all begin with the `X=` operator).
 
 #### Examples
-```
+```knight
 {}                  # => empty map
-{1 X: 2}            # => a map of just 1 to 2
+{1 X= 2}            # => a map of just 1 to 2
 { # => a map of "hello" to "world" and 123 to 456.
-	"hello" X: "world"
-	123 X: 456
+	"hello" X= "world"
+	123 X= 456
 }
 ```
 
@@ -1407,7 +1433,7 @@ In Knight, all `BLOCK`s operate exclusively upon global variables, making it unw
 Implementations could choose to implement a "method" type, which would be passed parameters as local variables: These variables would then not overwrite global variables with the same name, and wouldn't be visible to blocks/methods the method calls.
 
 #### Examples
-```
+```knight
 # Since `{` is not a part of the Knight spec, let's use it to
 # define arguments if it's after `BLOCK`
 ; = greet BLOCK{greeting where}

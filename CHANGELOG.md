@@ -1,12 +1,12 @@
 # Knight 3.1.0 Changelog from Knight 3.0.0
-- Added required upper bound for expression nesting: 216
+- Added required upper bound for expression nesting: 256
 - Added required upper bound for `CALL` chains (i.e. stacksize): 1024
 - Updated EBNF to exactly specify when comments and blank are allowed
 - Cleaned up a lot of examples in the specs that gave wrong results
 - Lots of minor formatting tweaks and spelling corrections
 - Made it clear that `LENGTH TRUE` and `LENGTH FALSE` is undefined behaviour.
 - Spelled out exactly how `>` worked (no actual change, just hardened the language)
-- Made recommendation for maps to use `X:` for separator, not `:` as `:` is already reserved.
+- Made recommendation for maps to use `X=` for separator, not `:` as `=` is already reserved.
 - `QUIT` now requires stdout to be flushed on exit---this is to make sure a program of just `DUMP`s will write to stdout at exit
 
 # Knight 3.0.0 Changelog from Knight 2.0.1
