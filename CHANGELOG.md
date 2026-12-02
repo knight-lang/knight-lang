@@ -1,3 +1,6 @@
+# Knight 3.1.1 Changelog from Knight 3.1.0
+- Dropped the requirement that `QUIT` flush stdout upon exit. It was originally added to ensure that all `DUMP`s were flushed upon normal program exit, however all kernels do this anyways upon normal exit. (And, compliant Knight implementation running valid Knight programs will only ever exit normally.)
+
 # Knight 3.1.0 Changelog from Knight 3.0.0
 - Added required upper bound for expression nesting: 256
 - Added required upper bound for `CALL` chains (i.e. stacksize): 1024

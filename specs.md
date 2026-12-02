@@ -345,10 +345,10 @@ Note that all mathematical operations in Knight that would cause over/underflow 
 ### <a name=integer-contexts></a> Contexts
 (See [here](#evaluation-contexts) for more details on contexts.)
 
-- **integer**: In integer contexts, the integer itself is simply returned.
-- **string**: In string contexts, integers are converted to their base-10 representation. Negative integers should have a `-` prepended to the beginning of the string (positive integers shouldn't get `+`). For example, `0 -> "0"`, `123 -> "123"`, and `~12 -> "-12"`.
-- **boolean**: In boolean contexts, zero becomes `false`, and all other integers (ie nonzero) become `true`.
-- **list**: In list contexts, the digits of the integer should be returned order of most significant to least significant. For example, `DUMP +@123` prints `[1, 2, 3]`. Converting negative integers to a list is **undefined behaviour**.
+- **Integer**: In integer contexts, the integer itself is simply returned.
+- **String**: In string contexts, integers are converted to their base-10 representation. Negative integers should have a `-` prepended to the beginning of the string (positive integers shouldn't get `+`). For example, `0 -> "0"`, `123 -> "123"`, and `~12 -> "-12"`.
+- **Boolean**: In boolean contexts, zero becomes `false`, and all other integers (ie nonzero) become `true`.
+- **List**: In list contexts, the digits of the integer should be returned order of most significant to least significant. For example, `DUMP +@123` prints `[1, 2, 3]`. Converting negative integers to a list is **undefined behaviour**.
 
 ## <a name=string></a> String
 Strings in Knight are like strings in most other languages, albeit a bit simpler: They're immutable (like all types within Knight), and are _only_ required to be able to represent a [specific subset of ASCII](#required-encoding). Implementations are free to support more characters (e.g. all of ASCII, or Unicode), but this is not required.
@@ -359,10 +359,10 @@ While rare in practice, it is **undefined behaviour** for Knight programs to att
 ### <a name=string-contexts></a> Contexts
 (See [here](#evaluation-contexts) for more details on contexts.)
 
-- **integer**: (This is roughly equivalent to C's `atoi`). To convert a string to an integer, the following is done: (1) strip all leading [whitespace](#whitespace), (2) an optional `+` or `-` may occur (3) take as many ascii digits as possible, stopping at the first non-digit or end of string. Interpret those digits as an integer literal, negating it if `-` occurred. If no digits are found, return zero. In regex terms, this is `/^\s*([-+]?\d*)/`. Note that if the resulting integer is out of bounds for what the integer type can handle, it is **undefined behaviour**.
-- **string**: In string contexts, the string itself is returned.
-- **boolean**: In boolean contexts, only empty strings are `false`. All other strings (ie nonempty) are `true`, including things like `"0"`.
-- **list**: In list contexts, the characters of the string should be returned, with each element of the list being a string containing just that character. (For example, `DUMP +@"abc"` prints `["a", "b", "c"]`.)
+- **Integer**: (This is roughly equivalent to C's `atoi`). To convert a string to an integer, the following is done: (1) strip all leading [whitespace](#whitespace), (2) an optional `+` or `-` may occur (3) take as many ascii digits as possible, stopping at the first non-digit or end of string. Interpret those digits as an integer literal, negating it if `-` occurred. If no digits are found, return zero. In regex terms, this is `/^\s*([-+]?\d*)/`. Note that if the resulting integer is out of bounds for what the integer type can handle, it is **undefined behaviour**.
+- **String**: In string contexts, the string itself is returned.
+- **Boolean**: In boolean contexts, only empty strings are `false`. All other strings (ie nonempty) are `true`, including things like `"0"`.
+- **List**: In list contexts, the characters of the string should be returned, with each element of the list being a string containing just that character. (For example, `DUMP +@"abc"` prints `["a", "b", "c"]`.)
 
 ## <a name=boolean></a> Boolean
 The boolean type in Knight has two variants: `false` and `true`. These two values are used to indicate truthiness within Knight, and is the type that's converted to within boolean contexts.
@@ -370,10 +370,10 @@ The boolean type in Knight has two variants: `false` and `true`. These two value
 ### <a name=boolean-contexts></a> Contexts
 (See [here](#evaluation-contexts) for more details on contexts.)
 
-- **integer**: In integer contexts, `false` becomes `0` and `true` becomes `1`.
-- **string**: In string contexts, `false` becomes `"false"` and `true` becomes `"true"`.
-- **boolean**: In boolean contexts, the boolean itself is simply returned.
-- **list**: Converting a boolean to a list is **undefined behaviour**.
+- **Integer**: In integer contexts, `false` becomes `0` and `true` becomes `1`.
+- **String**: In string contexts, `false` becomes `"false"` and `true` becomes `"true"`.
+- **Boolean**: In boolean contexts, the boolean itself is simply returned.
+- **List**: Converting a boolean to a list is **undefined behaviour**.
 
 ## <a name=null></a> Null
 The `null` type is used to indicate the absence of a value within Knight, and is the return value of some functions (such as `OUTPUT` and `WHILE`). While it does have conversions defined for all contexts, no conversions _into_ `null` exist.
@@ -381,10 +381,10 @@ The `null` type is used to indicate the absence of a value within Knight, and is
 ### <a name=null-contexts></a> Contexts
 (See [here](#evaluation-contexts) for more details on contexts.)
 
-- **integer**: In integer contexts, null becomes `0`.
-- **string**: In string contexts, null becomes an **empty string** (notably, not `"null"`, as some languages do).
-- **boolean**: In boolean contexts, null becomes `false`.
-- **list**: In list contexts, null becomes an empty list.
+- **Integer**: In integer contexts, null becomes `0`.
+- **String**: In string contexts, null becomes an **empty string** (notably, not `"null"`, as some languages do).
+- **Boolean**: In boolean contexts, null becomes `false`.
+- **List**: In list contexts, null becomes an empty list.
 
 ## <a name=list></a> List
 Lists are the only container type defined in Knight. Like most runtime languages, lists in Knight are heterogeneous—that is, the same list must be able to hold multiple types (e.g. both an integer and a string). Additionally, like strings, lists are entirely immutable: All operations that would normally modify a list in other languages simply returns a new list in Knight. Lastly, a list is a datatype with an order; ie, list elements retain the order in which they are. (e.g. `[ list` should always give you the same element for nonempty lists).
@@ -394,10 +394,10 @@ While rare in practice, it is **undefined behaviour** for Knight programs to att
 ### <a name=list-contexts></a> Contexts
 (See [here](#evaluation-contexts) for more details on contexts.)
 
-- **integer**: In integer contexts, lists return their length.
-- **string**: In string contexts, lists should have their elements converted to a string, with a newline inserted between each element. (This is the same as calling the [`^` operator](#fn-power) with a newline as the second argument). Because of this, an empty list becomes an empty string, and a list of just one element becomes just that element's string value. As [Block](#block)s have no String conversion defined, it is **undefined behaviour** to convert a list to a string if it contains any blocks.
-- **boolean**: In boolean contexts, empty lists return `false`, and all other (i.e. nonempty) lists return true.
-- **list**: In list contexts, the list itself is simply returned.
+- **Integer**: In integer contexts, lists return their length.
+- **String**: In string contexts, lists should have their elements converted to a string, with a newline inserted between each element. (This is the same as calling the [`^` operator](#fn-power) with a newline as the second argument). Because of this, an empty list becomes an empty string, and a list of just one element becomes just that element's string value. As [Block](#block)s have no String conversion defined, it is **undefined behaviour** to convert a list to a string if it contains any blocks.
+- **Boolean**: In boolean contexts, empty lists return `false`, and all other (i.e. nonempty) lists return true.
+- **List**: In list contexts, the list itself is simply returned.
 
 ### Undefined operations for Lists containing Blocks
 Because [Block](#block)s have very few operations defined on them, it is considered **undefined behaviour** to use a list that contains a block in any of the following functions, regardless of whether it would be accessed or not.:
@@ -642,7 +642,6 @@ Here's an example:
 : CALL recursive
 ```
 
-
 #### Examples
 See [`BLOCK`'s examples](#fn-block-examples)
 
@@ -650,8 +649,6 @@ See [`BLOCK`'s examples](#fn-block-examples)
 Stops the entire Knight program with the given status code.
 
 It is **undefined behaviour** if the given status code is not within 0 to 127, inclusive. (However, since it is undefined behaviour, implementations are free to accept status codes outside this range.)
-
-Implementations must ensure that `stdout` is flushed before the program exits, and it is **undefined behaviour** if this flush does not succeed. (This flush is to ensure that programs which use [`DUMP`](#fn-dump)---which isn't required to flush stdout---can have their output visible upon exit.)
 
 #### Examples
 ```knight
@@ -692,22 +689,22 @@ bar
 ```
 
 ### <a name=fn-dump></a> `DUMP {integer,boolean,null,string,list}`
-Dumps a debugging representation of its argument to stdout, then returns its evaluated argument.
+Writes a debugging representation of its argument to stdout, then returns its evaluated argument.
 
 This function is also used by the unit testing framework to ensure that implementations conform to the Knight specifications.
 
 This function writes the following to stdout, _without a trailing newline_:
 
-- **`integer`**: Its string representation.
-- **`boolean`**: Its string representation.
-- **`null`**: Just `null`.
-- **`string`**: A `"`, followed by the contents of the string, and ended with another `"`. The contents of the string should be written verbatim, except for the following replacements (or any additional ones implementations may decide on for representing characters outside Knight's character set):
+- **`Integer`**: Its string representation.
+- **`Boolean`**: Its string representation.
+- **`Null`**: Just `null`.
+- **`String`**: A `"`, followed by the contents of the string, and ended with another `"`. The contents of the string should be written verbatim, except for the following replacements (or any additional ones implementations may decide on for representing characters outside Knight's character set):
 	- tab (`0x09`): `\t`
 	- newline (`0x0A`): `\n`
 	- carriage return (`0x0D`): `\r`
 	- backslash (`0x5C`): `\\`
 	- double quote (`0x22`): `\"`
-- **`list`**: A `[`, followed by the `DUMP`ing of each element within the list. A `, ` (comma _and_ then space) should be added between elements, but not at the end. A closing `]` should be written when done.
+- **`List`**: A `[`, followed by the `DUMP`ing of each element within the list. A `, ` (comma _and_ then space) should be added between elements, but not at the end. A closing `]` should be written when done.
 - **All other types**: **undefined behaviour**
 
 Like [`OUTPUT`](#fn-output), it's **undefined behaviour** if there's any issues writing to stdout.
