@@ -1,4 +1,4 @@
-# Official Knight Specifications (v3.1.0)
+# Official Knight Specifications (v3.1.1)
 ## Table of Contents
 * [Overview](#overview)
 	- [Undefined Behaviour](#undefined-behaviour)
@@ -213,7 +213,7 @@ Here's an example of a simple guessing game, and how it should be parsed:
 ```
 
 ## EBNF
-If you are familiar with [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form), the following is standards Knight's EBNF in its entirety (where all repetition operators match greedily):
+If you are familiar with [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form), the following is standard Knight's EBNF in its entirety (where all repetition operators match greedily):
 ```ebnf
 (* A program is exactly one expression, with optional trailing comments/whitespace *)
 program := expr {blank} ;
@@ -317,7 +317,7 @@ Knight only has a handful of types: [Integer](#integer), [String](#string), [Boo
 ## Context Overview
 Many functions in Knight have contexts defined on them: They will automatically coerce their arguments from one type to another. For example, [`OUTPUT`](#fn-output) always coerces its argument into a string.
 
-The following is a rough overview of all the conversions. See each type's "Coercion" section for more details.
+The following is a rough overview of all the conversions. See each type's "Contexts" section for more details.
 
 | Conversion From \ To | [Integer](#integer)     | [String](#string)                   | [Boolean](#boolean) | [List](#list)    |
 |----------------------|-------------------------|-------------------------------------|---------------------|------------------|
@@ -400,15 +400,15 @@ While rare in practice, it is **undefined behaviour** for Knight programs to att
 - **List**: In list contexts, the list itself is simply returned.
 
 ### Undefined operations for Lists containing Blocks
-Because [Block](#block)s have very few operations defined on them, it is considered **undefined behaviour** to use a list that contains a block in any of the following functions, regardless of whether it would be accessed or not.:
+Because [Block](#block)s have very few operations defined on them, it is considered **undefined behaviour** to use a list that contains a block (or contains a list that contains a block, etc.) in any of the following functions, regardless of whether it would be accessed or not:
 
 - As the sole argument to [`DUMP`](#fn-dump), as blocks do not have a `DUMP` format
 - As the sole argument to [`OUTPUT`](#fn-output), as blocks don't have a string conversion defined.
 - As the second argument to [`+`](#fn-add), when the first is a string, as blocks don't have a string conversion defined.
 - As the first argument to [`^`](#fn-power), as blocks don't have a string conversion defined.
-- As either the first or second argument to [`?`](#fn-equals), [`<`](#fn-less-than), or [`>`](#fn-greater-than), as you cannot compare/check for equality of `BLOCK`s, even if the block would never be compared. For example, `? (+ ,1 ,BLOCK foo) (+ ,0, BLOCK foo)` is **undefined behaviour**, because even though `1 != 0` (and thus no further checking of arguments is required), you still are comparing lists with blocks in them.
+- As either the first or second argument to [`?`](#fn-equals), [`<`](#fn-less-than), or [`>`](#fn-greater-than), as you cannot compare/check for equality of `BLOCK`s, even if the block would never be compared. For example, `? (+ ,1 ,BLOCK foo) (+ ,0 ,BLOCK foo)` is **undefined behaviour**, because even though `1 != 0` (and thus no further checking of arguments is required), you still are comparing lists with blocks in them.
 
-Every other operation on Lists (such as [`+`](#fn-add) where the first argument is a list, [`[`](#fn-heaed), etc) is permitted.
+Every other operation on Lists (such as [`+`](#fn-add) where the first argument is a list, [`[`](#fn-head), etc) is permitted.
 
 ### List Literals
 Due to Knight's fixed-arity syntax, base Knight does not have list literals (although there's [an extension](#ext-list-literal) to add it in). There's generally three ways to create lists in Knight:
@@ -958,10 +958,10 @@ The return value of this function depends on its first argument's type:
 - **`List`**: Coerces the second argument to a list, and then compares each element of the two sequentially, returning whether the first argument is smaller. See [Comparing Lists](#comparing-lists) for details on list comparisons.
 - **All other types**: **undefined behaviour**.
 
-#### <a name=comparing-strings> Comparing Strings
+#### <a name=comparing-strings></a> Comparing Strings
 Lexicographical comparisons should find the first non-equivalent character in each string and compare them based on their ASCII value (e.g. in `abcd` and `abde`, `c` and `d` would be compared), returning `true` if the first argument's character is smaller. If both strings have equivalent characters, then this function should return whether the first string has a smaller size than the second.
 
-#### <a name=comparing-lists> Comparing Lists
+#### <a name=comparing-lists></a> Comparing Lists
 To compare lists, perform the following operations:
 1. Coerce the second argument into a List.
 2. Compare corresponding elements from left to right using `>` and `<`. If an element in the first list is smaller than its counterpart, the first list is smaller and `<` returns true. If it is larger, `<` returns false. If neither comparison is true, continue to the next pair.
@@ -1394,15 +1394,15 @@ OUTPUT XNAN # prints "NaN" or something
 ### <a name=ext-map></a> Maps
 Knight doesn't have a builtin concept of map. While you can emulate them with lists of length-two lists, it's a bit kludgy to do. Implementations could define their own map type which could be more easily used.
 
-Implementations could use, for example, the `{ key X= value ... }` syntax for map literals. (You could disambiguate this from list literals because the `value`s of a map would all begin with the `X=` operator).
+Implementations could use, for example, the `{ key X: value ... }` syntax for map literals. (You could disambiguate this from list literals because the `value`s of a map would all begin with the `X:` operator).
 
 #### Examples
 ```knight
 {}                  # => empty map
-{1 X= 2}            # => a map of just 1 to 2
+{1 X: 2}            # => a map of just 1 to 2
 { # => a map of "hello" to "world" and 123 to 456.
-	"hello" X= "world"
-	123 X= 456
+	"hello" X: "world"
+	123 X: 456
 }
 ```
 

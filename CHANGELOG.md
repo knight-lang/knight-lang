@@ -9,7 +9,7 @@
 - Lots of minor formatting tweaks and spelling corrections
 - Made it clear that `LENGTH TRUE` and `LENGTH FALSE` is undefined behaviour.
 - Spelled out exactly how `>` worked (no actual change, just hardened the language)
-- Made recommendation for maps to use `X=` for separator, not `:` as `=` is already reserved.
+- Made recommendation for maps to use `X:` for separator, not a bare `:`, as `:` is already a function.
 - `QUIT` now requires stdout to be flushed on exit---this is to make sure a program of just `DUMP`s will write to stdout at exit
 
 # Knight 3.0.0 Changelog from Knight 2.0.1
