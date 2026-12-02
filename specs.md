@@ -405,8 +405,9 @@ Because [Block](#block)s have very few operations defined on them, it is conside
 - As the sole argument to [`DUMP`](#fn-dump), as blocks do not have a `DUMP` format
 - As the sole argument to [`OUTPUT`](#fn-output), as blocks don't have a string conversion defined.
 - As the second argument to [`+`](#fn-add), when the first is a string, as blocks don't have a string conversion defined.
-- As the first argument to [`^`](#fn-power), as blocks don't have a string conversion defined.
+- As either argument to [`^`](#fn-power), as blocks don't have a string conversion defined.
 - As either the first or second argument to [`?`](#fn-equals), [`<`](#fn-less-than), or [`>`](#fn-greater-than), as you cannot compare/check for equality of `BLOCK`s, even if the block would never be compared. For example, `? (+ ,1 ,BLOCK foo) (+ ,0 ,BLOCK foo)` is **undefined behaviour**, because even though `1 != 0` (and thus no further checking of arguments is required), you still are comparing lists with blocks in them.
+- As the fourth argument to [`SET`](#fn-set), when the first argument is a string, as blocks don't have a string conversion defined.
 
 Every other operation on Lists (such as [`+`](#fn-add) where the first argument is a list, [`[`](#fn-head), etc) is permitted.
 
@@ -964,7 +965,7 @@ Lexicographical comparisons should find the first non-equivalent character in ea
 #### <a name=comparing-lists></a> Comparing Lists
 To compare lists, perform the following operations:
 1. Coerce the second argument into a List.
-2. Compare corresponding elements from left to right using `>` and `<`. If an element in the first list is smaller than its counterpart, the first list is smaller and `<` returns true. If it is larger, `<` returns false. If neither comparison is true, continue to the next pair.
+2. Compare corresponding elements from left to right using `>` and `<`. If an element in the first list is smaller than its counterpart, the first list is smaller; if the element is larger, then the first list is larger. If neither comparison is true, continue to the next pair.
 3. Compare only as many pairs as there are elements in the shorter list of the two. If all compared pairs are equal, the shorter list is smaller, and if they have equal lengths then neither is smaller.
 
 Note that it is **undefined behaviour** for either list to contain a [Null](#null) or a [Block](#block), regardless of whether they're actually compared (which can happen when earlier elements were marked as unequal).
