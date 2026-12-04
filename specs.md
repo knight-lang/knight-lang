@@ -521,7 +521,7 @@ DUMP @ #=> []
 ```
 
 ### <a name=fn-prompt></a> `PROMPT`
-The prompt function reads a line (terminated either by `\n` or end of file being reached, whichever is first) from standard in. Before returning the line, a trailing `\n`/`\r\n` should be removed. If there's nothing left to read from stdin (i.e. end of file was reached before reading anything), `null` should be returned instead. Implementations should be able to read lines of any length, up to the [maximum required size for strings](#string-bounds).
+The prompt function reads a line (terminated either by `\n` or end of file being reached, whichever is first) from standard in. Before returning the line, a trailing `\n`/`\r\n` should be removed. If there's nothing left to read from stdin (i.e. end of file was reached before reading anything), `NULL` should be returned instead. Implementations should be able to read lines of any length, up to the [maximum required size for strings](#string-bounds).
 
 It is considered **undefined behaviour** for there to be a problem reading a line from stdin (e.g, it's closed, permission issues, etc., but _not_ if EOF was reached—see the previous line).
 
