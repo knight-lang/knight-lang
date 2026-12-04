@@ -1,4 +1,4 @@
-#!/bin/dash
+#!/bin/sh
 
 ## Runs "Knight in Knight"
 # This is the complement to `examples/knight.kn`, which makes it easy to run
@@ -33,7 +33,7 @@ OPTIONS:
    -k KNIGHT.kn  Specify the location of the knight.kn; defaults to
                  '<parent dir of this script>/examples/knight.kn'
    -v            Print the final invocation and stdin before running.
-   -r            "Raw mode" -- do not parse a trailng '-e' or '-f' specially.
+   -r            Raw mode -- do not parse a trailng '-e' or '-f' specially.
    -h            Print out this message
 
    interpreter [...]  The interpreter to run; if supplied, any additional args
@@ -56,11 +56,11 @@ EOS
 # a clean way to either inspect or pop from the end of `$@`.
 
 ## Initial values
-knight_kn=
-verbose=
+knight_kn=      # a path, or unset and will be filled in later
+verbose=        # 1 or unset
 execution_mode= # `e` or `f`
-execution_arg= # The program to use (`-e`) or the path to the program (`-f`)
-raw_mode=
+execution_arg=  # The program to use (`-e`) or the path to the program (`-f`)
+raw_mode=       # 1 or unset
 
 missing_required_arg () { die "missing required arg for -%s" ${1#-}; }
 set_execution () {
@@ -75,7 +75,7 @@ while getopts ':hvrk:e:f:' flag; do
 		h) usage; exit ;;
 		v) verbose=1 ;;
 		r) raw_mode=1 ;;
-		k) knight_kn=$OPTARG ;;
+		k) [ -z "$OPTARG" ] && missing_required_arg $flag; knight_kn=$OPTARG ;;
 		[ef]) set_execution $flag "$OPTARG" ;;
 		:) missing_required_arg "$OPTARG" ;;
 		?) die 'unknown option: -%s' "$OPTARG" ;;
@@ -176,23 +176,6 @@ if [ ! -f "$knight_kn" ] || [ ! -r "$knight_kn" ]; then
 fi
 
 ################################################################################
-#                         Create Unique Program Marker                         #
-################################################################################
-
-# `knight.kn` works by having a unique "start of input" and "end of input"
-# marker, so that the interpretation knows when to stop parsing input. To
-# prevent nesting issues, we export `BOOTSTRAP_KN_DEPTH` so that calling
-# `bootstrap-kn bootstrap-kn ... -e '...'` does not have conflicts.
-
-# TODO: Update `knight.kn` so it doens't need these bounds, and just "knows" when to finish parsing
-# the input stream.
-: ${BOOTSTRAP_KN_DEPTH:=0}
-: $(( BOOTSTRAP_KN_DEPTH+=1 )) # TODO: It may jsut work if you always pass in `1` instead of iterating? ...
-
-export BOOTSTRAP_KN_DEPTH
-program_marker=X__KNIGHT_PROGRAM_${BOOTSTRAP_KN_DEPTH}__
-
-################################################################################
 #                             Execute the Program                              #
 ################################################################################
 
@@ -206,15 +189,11 @@ trap 'rm -rf "$program_dir"' EXIT HUP INT TERM
 program_file=$program_dir/program.kn
 mkfifo "$program_file" || die 'cant make stdin fifo file at: %s' "$program_file"
 
-write_program () {
-	printf '%s\n' $program_marker
-	if [ $execution_mode = e ]; then
-		printf '%s\n' "$execution_arg"
-	else
-		cat -- "$execution_arg"
-	fi
-	printf '%s\n' $program_marker
-}
+write_program () if [ $execution_mode = e ]; then
+	printf '%s\n' "$execution_arg"
+else
+	cat -- "$execution_arg"
+fi
 
 if [ -n "$verbose" ]; then
 	echo >&2 '==PROGRAM================='
@@ -223,9 +202,15 @@ if [ -n "$verbose" ]; then
 	echo "Running: $* -f $knight_kn"
 fi
 
-# Forward stdin also to the temp file
-exec 3<&0
-{ write_program; cat; } <&3 >$program_file &
+# Forward stdin also to the temp file if it's open; if it's not, just
+# use null as the stdin.
+if ( exec 3<&0 ) 2>/dev/null; then
+	exec 3<&0
+else
+	exec 3</dev/null
+fi
+
+{ write_program; cat 2>/dev/null; } <&3 >$program_file &
 pid=$!
 
 "$@" -f "$knight_kn" <$program_file 3<&-

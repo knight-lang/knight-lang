@@ -1,5 +1,18 @@
-; = newline '
-' # no escapes, so we need a newline literal
+# This a fully compliant Knight implementation.... written in Knight!
+#
+# As there's no way to parse command-line arguments in Knight (much less reading
+# files), the program must be supplied as stdin (which this implementation reads
+# via `PROMPT`). (Thus, to supply `PROMPT` entries, you must add them in after
+# the program).
+#
+# Normal usage of this file is as follow:
+#    $ echo 'OUTPUT "Hello, world!"' | /your/knight -f examples/knight.kn
+#
+# However, since the above snippet won't _also_ read stdin (e.g. for a `PROMPT`
+# in the input), the `scripts/bootstrap-kn` script is provided, which you can
+# use as a wrapper.
+
+; = newline ASCII 10 # no escapes, so we use this instead.
 
 ###########################
 #     Value functions     #
@@ -44,8 +57,6 @@
 	: tmp
 )
 
-
-
 ; = to_integer BLOCK (
 	; & CALL is_runnable : = value CALL run
 	: +0[]value # `[]value` will unbox the second element of `value`.
@@ -63,7 +74,7 @@
 	; = tmp +@[]value
 	; = tmp2 @
 	; WHILE tmp
-		; = tmp2 + tmp2 , +,[value [tmp
+		; = tmp2 + tmp2 , +,[value ,[tmp
 		: = tmp ]tmp
 	: tmp2
 )
@@ -95,17 +106,21 @@
 #    Parsing functions    #
 ###########################
 ; = variable_names @
+; = stream ""
 
 ; = iseof BLOCK (
-	: ? stream_index LENGTH stream
+	? stream NULL # prompt with nothing remaining does NULL
 )
 
 ; = peek BLOCK (
-	: = chr IF CALL iseof '' GET stream stream_index 1
+	; & (? stream "")
+		& ! ? (= stream PROMPT) NULL
+			: = stream + stream newline
+	: = chr IF (CALL iseof) '' [ stream
 )
 
 ; = advance BLOCK (
-	: = stream_index + stream_index 1
+	= stream ] stream
 )
 
 ; = isdigit BLOCK (
@@ -142,8 +157,7 @@
 	; = block iswhitespace
 	; CALL take_while
 	: & ? '#' (CALL peek)
-		; = block BLOCK !?chr newline
-		; CALL take_while
+		; = stream "" # blank the stream so next call has to re-prompt
 		: CALL strip_whitespace_and_comments
 )
 
@@ -439,13 +453,4 @@
 	: CALL run
 )
 
-# NOTE:
-# Below is _technically_ not a completely legal knight implementation: It strips
-# out `\r`s if they're the second-to-last character in a line. However, if you
-# embed the source code directly into the `stream` literal, it will parse `\r`s
-# correctly.
-; = stream ""
-; = end_of_stream_marker PROMPT 
-; WHILE !? end_of_stream_marker (= tmp PROMPT)
-	: = stream ++ stream newline tmp
 : CALL play
