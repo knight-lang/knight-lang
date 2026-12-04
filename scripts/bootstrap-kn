@@ -1,179 +1,237 @@
-#!/bin/bash
+#!/bin/dash
 
-# (This program is nearly 100% POSIX-compliant, except the very last line where
-# we execute the program. Maybe one day the `< <(cat ...)` can be reworked to
-# be POSIX-compliant.)
-
-## Provides a nice interface for running `examples/knight.kn`.
-# Even though `examples/knight.kn` fully implements the Knight specifications,
-# it requires an interpreter to run, which is what all the different
-# implementations supply. To make it easy to execute "knight in knight", this
-# file is provided as a way to cleanly execute `examples/knight.kn`.
+## Runs "Knight in Knight"
+# This is the complement to `examples/knight.kn`, which makes it easy to run
+# "knight in knight" in any Knight interpreter.
 #
-# Note that `bootstrap` will actually read all `-f`s itself, instead of
-# deferring them to `examples/knight.kn`: This is because the Knight specs don't
-# provide a way for Knight programs to access the file system, and thus this
-# shim must do it.
-#
-# `examples/knight.kn` itself accepts programs in a "HEREDOC" format: it reads
-# a single line from stdin, and then will read lines until it sees the exact
-# same line again. This program does this for you, so you don't need to think
-# about it. (The janky hack is required because the Knight specs don't support
-# command-line arguments, so no `-e`, and because `knight.kn` should be able to
-# support `PROMPT`, so we couldn't read to the very end either.)
+# As the specs don't specify any form of "argv", `examples/knight.kn` reads its
+# program from stdin, so this script does some handling of that too.
 ##
-
-# Safety first!
 set -uf
 
-# The name of the script: used in `die` and `usage` messages
-readonly scriptname="${0##*/}"
+readonly scriptname="${0##*/}" # just used in `die` and `usage`
 
-# Print out a message with `$scriptname:` prepended before it, then exit.
+# Prints out a message and then exits the script.
 die () {
-	fmt="%s: $1\\n"
+	fmt=$1
 	shift
-	# shellcheck disable=SC2059
-	printf >&2 "$fmt" "$scriptname" "$@"
+	printf >&2 "%s: $fmt\n" "$scriptname" "$@"
 	exit 1
 }
 
-# Print out the usage
-shortusage () { cat; } <<SHORT_USAGE
-usage: $scriptname [-v] [-k path] -e expr [--] [interpreter ...]
-       $scriptname [-v] [-k path] -f path [--] [interpreter ...]
-       $scriptname -h ...
-SHORT_USAGE
-longusage () { cat; } <<LONG_USAGE
-NAME
-	$scriptname - execute examples/knight.kn
+usage () { cat; } <<EOS
+usage: $scriptname [-v] [-k KNIGHT.kn] [interpreter [...]] [--] (-e EXPR | -f PATH)
+       $scriptname [-v] [-k KNIGHT.kn] -r (-e EXPR | -f PATH) [interpreter [...]]
+       $scriptname -h
+A wrapper around 'examples/knight.kn', to let you run "Knight in Knight" through
+your own interpreter. Note that '-e' and '-f' MUST be the last two arguments,
+and cannot be combined with any preceeding ones.
 
-SYNOPSIS
-	$scriptname [-v] [-k path] -e expr [--] [interpreter ...]
-	$scriptname [-v] [-k path] -f path [--] [interpreter ...]
-	$scriptname -h ...
+OPTIONS:
+   -e EXPR       The expression to run. Mutually exclusive with -f.
+   -f PATH       The path to a knight program. Mutually exclusive with -e.
+   -k KNIGHT.kn  Specify the location of the knight.kn; defaults to
+                 '<parent dir of this script>/examples/knight.kn'
+   -v            Print the final invocation and stdin before running.
+   -r            "Raw mode" -- do not parse a trailng '-e' or '-f' specially.
+   -h            Print out this message
 
-DESCRIPTION
-	Helper script that allows 'examples/knight.kn' to be executed, as it
-	requires a valid Knight implementation to run on top of.
-
-OPTIONS
-	-h   print out this message and exit.
-	-v   print the final command and its stdin before executing it
-	-e   the knight program itself. Mutually exclusive with '-f'
-	-f   the path to the knight program. Mutually exclusive with '-e'
-	-k   sets the path to "knight.kn", overwriting the default \$KNIGHT_KN.
-
-ENVIRONMENT
-	\$KNIGHT          Interpreter to use when 'interpreter' isn't supplied.
-	                 DEFAULT: ./knight
-
-	\$KNIGHT_KN       Path to 'knight.kn' when -k is not supplied.
-	                 DEFAULT: <parent of dir of script>/examples/knight.kn
-LONG_USAGE
+   interpreter [...]  The interpreter to run; if supplied, any additional args
+                      will be forwarded to the interpeter. As a default, first
+                      checks '\$KNIGHT', then just uses a bare 'knight' (which
+                      will check \$PATH). These defaults cannot have args.
+EOS
 
 ################################################################################
-#                            Command-line Arguments                            #
+#                               Parse Arguments                                #
 ################################################################################
 
-## Initial arguments
-knight_kn=${KNIGHT_KN:-}
+# Because this script allows callers to insert an interpreter before the
+# `-e` and `-f` flags (which makes it usable with other programs, such as
+# `test-kn -- bootstrap-kn ./my-knight`), arguments are actually parsed in two
+# phases: First, we read all optional flags to `bootstrap-kn` itself (along with
+# optional `-e` or `-f` if the user decided to supply them first), then we have
+# to extract the trailing `-e` and `-f` flags (and their arguments) if we
+# haven't parsed them already. It's a bit kludgy, since POSIX sh does not have
+# a clean way to either inspect or pop from the end of `$@`.
+
+## Initial values
+knight_kn=
 verbose=
-unset program # `unset` instead of empty string so we can tell if it was set.
+execution_mode= # `e` or `f`
+execution_arg= # The program to use (`-e`) or the path to the program (`-f`)
+raw_mode=
 
-while getopts ':hvf:k:e:' flag; do
+missing_required_arg () { die "missing required arg for -%s" ${1#-}; }
+set_execution () {
+	[ -z "$2" ] && missing_required_arg "$1"
+	[ -n "$execution_mode" ] && die 'exactly one of -e or -f must be specified'
+	execution_mode=$1 execution_arg=$2
+}
+
+# Parse out arguments before the interpreter
+while getopts ':hvrk:e:f:' flag; do
 	case $flag in
-	h) longusage; exit ;;
-	v) verbose=1 ;;
-	k) knight_kn=$OPTARG ;;
-
-	e)
-		[ -n "${program+1}" ] && die 'exactly one of -e or -f should be given'
-		program=$OPTARG ;;
-	f)
-		[ -n "${program+1}" ] && die 'exactly one of -e or -f should be given'
-
-		# Ensure we give to Knight the exact program, including
-		# any trailing newlines.
-		program=$(cat -- "$OPTARG" && printf x) || \
-			die "cannot read file: %s" "$OPTARG"
-		program=${program%?x} ;;
-	:)  die 'missing required argument for -%s' "$OPTARG"  ;;
-	\?) die 'unknown option: -%s' "$OPTARG" ;;
+		h) usage; exit ;;
+		v) verbose=1 ;;
+		r) raw_mode=1 ;;
+		k) knight_kn=$OPTARG ;;
+		[ef]) set_execution $flag "$OPTARG" ;;
+		:) missing_required_arg "$OPTARG" ;;
+		?) die 'unknown option: -%s' "$OPTARG" ;;
 	esac
 done
 
 shift $((OPTIND - 1))
 
-# Default interpreter
-[ $# -eq 0 ] && set -- "${KNIGHT:-./knight}"
-if ! command -v "$1" >/dev/null 2>&1; then
-	die "cannot bootstrap, as the interpreter isn't executable: %s" "$1"
+## Extract any potential trailing `-e` or `-f` that are present.
+# Normally, it's impossible to "pop" from the end of `$@` in POSIX sh. However,
+# there's a trick you can use: POSIX guarantees that when iterating in a `for`,
+# any changes to the original list don't change what elements are returned.
+#
+# Thus, we actually clear `$@` at the very first iteration, and then reconstruct
+# it as we go, omitting the last three elements (in the case of `-- -e expr`).
+#
+# This is only performed when `-r` is not supplied (as there would otherwise
+# be no way to let programs pass in `-e` or `-f` as their final argument to the
+# interpreter)
+if [ -z "$raw_mode" ]; then
+	unset last second_to_last third_to_last
+	idx=0 end=$#
+	for arg; do
+		# If we're the first index, reset `$@` so we can build it up without
+		# the trailing elements.
+		[ $((idx += 1)) -eq 1 ] && set --
+
+		# If we're one of the last three elements, then preserve it
+		if [ $idx -eq $(( end - 2 )) ]; then
+			third_to_last=$arg
+		elif [ $idx -eq $(( end - 1 )) ]; then
+			second_to_last=$arg
+		elif [ $idx -eq $end ]; then
+			last=$arg
+		else
+			# otherwise, add it to the end of the entries.
+			set -- "$@" "$arg"
+		fi
+	done
+
+	# Now, figure out what to do with the last three elements
+	case ${second_to_last:-} in
+		-e)
+			[ "${third_to_last:-}" != -- ] && set -- "$@" "$third_to_last"
+			set_execution e "${last:-}" ;;
+		-f)
+			[ "${third_to_last:-}" != -- ] && set -- "$@" "$third_to_last"
+			set_execution f "${last:-}" ;;
+		*)
+			# Provide a nice message if a trailing `-e` or `-f` is supplied
+			[ -z "$execution_arg" ] && case ${last:-} in
+			-[ef]) missing_required_arg "$last" ;;
+			esac
+
+			# Any other option we just add them back
+			[ -n "${third_to_last:+1}" ] && set -- "$@" "$third_to_last"
+			[ -n "${second_to_last:+1}" ] && set -- "$@" "$second_to_last"
+			[ -n "${last:+1}" ] && set -- "$@" "$last"
+	esac
 fi
 
 ################################################################################
-#                              Validate Arguments                              #
+#                           Post-Parsing Processing                            #
 ################################################################################
 
-# Since we don't want to do any manipulations of `program` so that `knight.kn`
-# receives the entire program, we check for whether or not `program` is set, not
-# if it's empty.
-[ -z "${program+1}" ] && { shortusage >&2; exit 1; }
+# Ensure that something was actually given to execute.
+if [ -z "$execution_arg" ]; then
+	die 'nothing given to execute; pass -e or -f'
+fi
 
-# Find the knight.kn path, which is what's going to happen the vast majority of
-# the time. In that case, it's relative to this program.
+# If no interpreter was given, default to `$KNIGHT` and then `knight`
+if [ $# -eq 0 ]; then
+	set -- "${KNIGHT:-knight}"
+fi
+
+# Make sure the interpreter is actually executable
+if ! command -v "$1" >/dev/null 2>&1; then
+	die "interpreter isn't executable: %s" "$1"
+fi
+
+# If `-k` was not supplied (which it usually isn't), find the default knight.kn.
 if [ -z "$knight_kn" ]; then
 	# We gotta do this trick in case the directory ends in a newline
 	# for some bizarre reason.
-	kn_rootdir=$(realpath -- "${0%?x}" && printf x) && \
-		kn_rootdir=$(dirname -- "${kn_rootdir?%x}" && printf x) && \
-		kn_rootdir=$(dirname -- "${kn_rootdir%?x}" && printf x) || \
-			die 'cannot get enclosing directory of %s' "$0"
-
-	knight_kn=${kn_rootdir%?x}/examples/knight.kn
+	if kn_rootdir=$(realpath -- "$0" && printf .) &&
+		kn_rootdir=$(dirname -- "${kn_rootdir%?.}" && printf .) &&
+		kn_rootdir=$(dirname -- "${kn_rootdir%?.}" && printf .)
+	then
+		knight_kn=${kn_rootdir%?.}/examples/knight.kn
+	else
+		die 'cannot get enclosing directory of %s' "$0"
+	fi
 fi
 
 # Ensure that `knight.kn` actually exists
-[ ! -f "$knight_kn" ] && die "knight.kn doesn't exist: %s" "$knight_kn"
+if [ ! -f "$knight_kn" ] || [ ! -r "$knight_kn" ]; then
+	die "knight.kn doesn't exist/is not readable: %s" "$knight_kn"
+fi
 
 ################################################################################
-#                            Find Unique EOF Marker                            #
+#                         Create Unique Program Marker                         #
 ################################################################################
 
-# Because people calling this script might be nesting multiple Knight invocatio-
-# ns themselves, this finds a unique string that can be used as the "heredoc"
-# and is guaranteed not to already exist in the code.
-iter=0
-newline='
-'
-while
-	# Use an `X` at the start to make it less likely that we'll get a match,
-	# as `examples/knight.kn` doesn't used `X`.
-	unique_string=X_END_OF_KNIGHT_PROGRAM_$iter
-	! case $program in *"$newline$unique_string$newline"*) false; esac
-do
-	iter=$((iter + 1))
-done
+# `knight.kn` works by having a unique "start of input" and "end of input"
+# marker, so that the interpretation knows when to stop parsing input. To
+# prevent nesting issues, we export `BOOTSTRAP_KN_DEPTH` so that calling
+# `bootstrap-kn bootstrap-kn ... -e '...'` does not have conflicts.
+
+# TODO: Update `knight.kn` so it doens't need these bounds, and just "knows" when to finish parsing
+# the input stream.
+: ${BOOTSTRAP_KN_DEPTH:=0}
+: $(( BOOTSTRAP_KN_DEPTH+=1 )) # TODO: It may jsut work if you always pass in `1` instead of iterating? ...
+
+export BOOTSTRAP_KN_DEPTH
+program_marker=X__KNIGHT_PROGRAM_${BOOTSTRAP_KN_DEPTH}__
 
 ################################################################################
 #                             Execute the Program                              #
 ################################################################################
-program="$unique_string
-$program
-$unique_string
-" # Has to be on its own line
 
-# TODO: make this posix-compliant
-exec < <(printf %s "$program"; cat 2>&-)
+# Because `knight.kn` reads its input from stdin, we need a way to "prepend" the
+# program to run before stdin, so that `PROMPT` works. In bash and zsh, you can
+# solve this by doing `"$@" -f ... < <(...; cat)`, but unfortunately, POSIX sh
+# doesn't support this. So we have to make a fifo, and pass that as the stdin.
+
+program_dir=$(mktemp -d) || die 'cant make tmpdir for stdin'
+trap 'rm -rf "$program_dir"' EXIT HUP INT TERM
+program_file=$program_dir/program.kn
+mkfifo "$program_file" || die 'cant make stdin fifo file at: %s' "$program_file"
+
+write_program () {
+	printf '%s\n' $program_marker
+	if [ $execution_mode = e ]; then
+		printf '%s\n' "$execution_arg"
+	else
+		cat -- "$execution_arg"
+	fi
+	printf '%s\n' $program_marker
+}
 
 if [ -n "$verbose" ]; then
-	cat <<END >&2
-==PROGRAM=================
-$program==END OF PROGRAM=================
-
-END
-	PS4= # so `set -x` doesn't print out the leading `+`
-	set -x
+	echo >&2 '==PROGRAM================='
+	write_program >&2
+	echo >&2 ==END OF PROGRAM==========
+	echo "Running: $* -f $knight_kn"
 fi
 
-"$@" -f "$knight_kn"
+# Forward stdin also to the temp file
+exec 3<&0
+{ write_program; cat; } <&3 >$program_file &
+pid=$!
+
+"$@" -f "$knight_kn" <$program_file 3<&-
+result=$?
+
+kill $pid 2>/dev/null
+wait $pid 2>/dev/null
+
+exit $result
