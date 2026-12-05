@@ -1,0 +1,84 @@
+#!/usr/bin/env -S knight -f
+
+## Prints out how frequently words are encountered. Input must be piped
+# to stdin.
+
+# Is `c` not a word char? everything other than `[A-Za-z]` is a non-word char.
+; = isnword BLOCK (
+	; = a ASCII c
+	| (< a 65) # below A
+	| (> a 122) # above z
+	(& > a 90 < a 97 ) # above Z below a
+)
+
+; = split BLOCK (
+	; = words @
+	; = acc ''
+	; WHILE line (
+		; = c [ line
+		; = line ] line
+		: IF CALL isnword (
+			; & acc (= words + words ,acc)
+		 	: = acc ''
+		) (
+			# lower-case upper-case ones
+			; & < ASCII c 97
+				: = c ASCII (+ ASCII c 32)
+			: = acc + acc c
+		)
+	)
+	: words
+)
+
+; = tally_words  @
+; = tally_counts @
+
+# tally up all words
+; WHILE ! ? NULL (= line PROMPT) (
+	; CALL split
+	: WHILE words (
+		; = word [words
+		; = words ]words
+		; = i ~1
+		; WHILE < (= i + 1 i) - LENGTH tally_words 1
+			& (? word [GET tally_words i 1) (
+				; = tally_counts SET tally_counts i 1 ,(+ 1 [GET tally_counts i 1)
+				: = i + 1 LENGTH tally_counts # will be set to `1+LENGTH` next iter
+			)
+		: | > i tally_words
+			; = tally_words + tally_words ,word
+			: = tally_counts + tally_counts ,1
+	)
+)
+
+# Sort all words. terribly inefficient bubble sort FTW
+; = i 0
+; WHILE < i - LENGTH tally_counts 1 (
+	: IF > (GET tally_counts i 1) (GET tally_counts + i 1 1) (
+		; = tmp (GET tally_counts i 2)
+		; = tally_counts SET tally_counts i 2 (+]tmp ,[tmp)
+		; = tmp (GET tally_words i 2)
+		; = tally_words SET tally_words i 2 (+]tmp ,[tmp)
+		: = i 0
+	) : (
+		= i + i 1
+	)
+)
+
+# Find max length
+; = max_len 0
+; = tmp tally_words
+; WHILE tmp (
+	; & < max_len = l LENGTH [ tmp
+		= max_len l
+	: = tmp ]tmp
+)
+
+# Print it all out
+: WHILE tally_words (
+	; OUTPUT + (= word [tally_words) "\"
+	; OUTPUT + (* ' ' (- max_len LENGTH word)) " \"
+	; OUTPUT [ tally_counts
+	; = tally_words ]tally_words
+	: = tally_counts ]tally_counts
+)
