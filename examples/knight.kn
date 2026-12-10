@@ -1,22 +1,29 @@
-# This a fully compliant Knight implementation.... written in Knight!
+#!/usr/bin/env -S knight -f
+
+## This a fully compliant Knight implementation... written in Knight!
 #
-# As there's no way to parse command-line arguments in Knight (much less reading
-# files), the program must be supplied as stdin (which this implementation reads
-# via `PROMPT`). (Thus, to supply `PROMPT` entries, you must add them in after
-# the program).
+# As there's no way to parse command-line arguments in Knight, this implementa-
+# tion reads its arguments from stdin (via `PROMPT`). Normal usage is thus:
 #
-# Normal usage of this file is as follow:
-#    $ echo 'OUTPUT "Hello, world!"' | /your/knight -f examples/knight.kn
+#    # Essentially `knight.kn -f`
+#    cat examples/fizzbuzz.kn | your-knight -f examples/knight.kn
 #
-# However, since the above snippet won't _also_ read stdin (e.g. for a `PROMPT`
-# in the input), the `scripts/bootstrap-kn` script is provided, which you can
-# use as a wrapper.
+#    # Essentially `knight.kn -e`
+#    echo 'OUTPUT "Hello, world!"' | your-knight -f examples/knight.kn
+#
+#    # You can even pass multiple knights for "knight-in-knight":
+#    cat examples/{knight.kn,fizzbuzz.kn} | your-knight -f examples/knight.kn
+#
+# Unfortunately, the above snippets means that programs that _themselves_ use
+# `PROMPT` won't work as expected (as they need the original stdin as well).
+# The supplied `scripts/bootstrap-kn` script does this for you
+##
 
 ; = newline ASCII 10 # no escapes, so we use this instead.
 
-###########################
-#     Value functions     #
-###########################
+################################################################################
+#                               Value Functions                                #
+################################################################################
 
 ; = type_integer 'i' #0
 ; = type_string 's' #1
@@ -102,9 +109,9 @@
 	: OUTPUT "]\"
 )
 
-###########################
-#    Parsing functions    #
-###########################
+################################################################################
+#                              Parsing Functions                               #
+################################################################################
 ; = variable_names @
 ; = stream ""
 
@@ -237,9 +244,9 @@
 	: CALL parse_function
 )
 
-###########################
-#    Runtime functions    #
-###########################
+################################################################################
+#                              Runtime Functions                               #
+################################################################################
 ; = next_arg BLOCK
 	; = value [args
 	; = args ]args
