@@ -1,0 +1,125 @@
+#!/usr/bin/env -S knight -f
+
+# This is a somewhat-working implementation of `printf`. It only supports
+#the `%s` and `%d`/`%i` specifiers currently, and the args must be specified at
+# the bottom of the file.
+
+; = printf_extract BLOCK (
+	# extract flags
+	; = printf_fl_ljust      FALSE # `-`
+	; = printf_fl_sign_plus  FALSE # `+`
+	; = printf_fl_sign_space FALSE # ` `
+	; = printf_fl_altform    FALSE # `#`
+	; = printf_fl_leadzero   FALSE # `0`
+	; WHILE (
+		IF (? [fmt '-') = printf_fl_ljust      TRUE
+		IF (? [fmt '+') = printf_fl_sign_plus  TRUE
+		IF (? [fmt ' ') = printf_fl_sign_space TRUE
+		IF (? [fmt '#') = printf_fl_altform    TRUE
+		 & (? [fmt '0') = printf_fl_leadzero   TRUE
+	) (
+		: = fmt ]fmt
+	)
+	; & printf_fl_ljust = printf_fl_leadzero FALSE # `-` wins over `0` according to specs
+
+	# extract width
+	; = printf_width 0 # TODO: `0` is not a valid value here, so make this `+0fmt`
+	; WHILE (& (< '/' [fmt) (> ':' [fmt)) (
+		; = printf_width + (* printf_width 10) [fmt
+		: = fmt ]fmt
+	)
+	# extract precision
+	; = printf_precision 0
+	; & ? [fmt '.' (
+		; = fmt ]fmt
+		: WHILE (& (< '/' [fmt) (> ':' [fmt))
+			; = printf_precision + (* printf_precision 10) [fmt
+			: = fmt ]fmt
+	)
+	# extract the conversion char, then handle it
+	; = printf_c [fmt
+	; = fmt ]fmt
+	: IF ? printf_c 's' (
+		; = printf_arg + "" printf_arg # convert to string
+		; & < (LENGTH printf_arg) printf_width
+			= printf_arg (IF printf_fl_ljust
+					+ printf_arg (* " " - printf_width LENGTH printf_arg)
+					+ (* " " - printf_width LENGTH printf_arg) printf_arg)
+		; & (& printf_precision > LENGTH printf_arg printf_precision)
+			: = printf_arg SET printf_arg printf_precision (- LENGTH printf_arg 1) ""
+		: OUTPUT + printf_arg "\"
+	)
+	: IF ? printf_c 'c' : = printf_conversion printf_cv_char
+
+	: IF | (? printf_c 'd') (? printf_c 'i') (
+		; = printf_int + 0 printf_arg  # convert to int
+		; = printf_arg + "" printf_int
+
+		# Pad leading `+` or space
+		; & (> printf_int ~1) (
+			IF printf_fl_sign_plus = printf_arg + "+" printf_arg
+			& printf_fl_sign_space = printf_arg + " " printf_arg
+		)
+
+		# Pad with leading zeros
+		; & (& printf_precision > printf_precision LENGTH printf_arg)
+			: = printf_arg (+ (* '0' - printf_precision LENGTH printf_arg) printf_arg)
+
+		# Pad with leading zeros
+		; & < (LENGTH printf_arg) printf_width
+			= printf_arg (IF printf_fl_ljust
+					+ printf_arg (* " " - printf_width LENGTH printf_arg)
+					+ (* (IF printf_fl_leadzero '0' ' ') - printf_width LENGTH printf_arg) printf_arg)
+
+		: OUTPUT + printf_arg "\"
+	)
+	: IF ? printf_c 'u' ; O 'todo: u' Q 1
+	: IF ? printf_c 'o' ; O 'todo: o' Q 1
+	: IF ? printf_c 'x' ; O 'todo: x' Q 1
+	: IF ? printf_c 'X' ; O 'todo: X' Q 1
+	: IF ? printf_c 'b' ; O 'todo: b' Q 1
+	; OUTPUT "unknown conversion char: \" ; DUMP printf_c ; OUTPUT "" : QUIT 1
+)
+
+; = printf_backslash_escape BLOCK (
+	IF (? printf_c '\') '\'
+	IF (? printf_c 't') ASCII 9
+	IF (? printf_c 'n') ASCII 10
+	IF (? printf_c 'r') ASCII 13
+	IF (& (< '/' [fmt) (> ':' [fmt))
+		CALL printf_convert_octal
+	; OUTPUT "unknown escape char: \"; DUMP printf_c ; OUTPUT "" : QUIT 1
+)
+
+; = printf BLOCK (
+	: WHILE fmt (
+		; = printf_c [fmt
+		; = fmt ]fmt
+		# Check for `\` escapes
+		: IF ? printf_c '\' (
+			; = printf_c [fmt
+			; = fmt ]fmt
+			: OUTPUT + CALL printf_backslash_escape "\"
+		)
+
+		# If it's not an `%`, print literally
+		: IF ! ? '%' printf_c (
+			: OUTPUT + printf_c '\'
+		)
+
+		# `%%`: print just `%` (no conversion flags allowed by `%` by posix)
+		: IF ? [fmt '%' (
+			; OUTPUT '%\'
+			: = fmt ]fmt
+		)
+
+		# Else, extract it out, and then handle it
+		; = printf_arg [args
+		; = args ]args
+		: CALL printf_extract
+	)
+)
+
+; = fmt "hello %-#8.45d %.10s\n"
+; = args +,132 ,TRUE
+: CALL printf
