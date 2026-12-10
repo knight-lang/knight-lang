@@ -450,7 +450,7 @@ All variables in Knight are global and last for the duration of the program; the
 Implementations are only required to support variables between 1 and 127 characters long, however they may choose to support longer. As is described in the [variable parsing](#parsing-variables) section, names must conform to the regex `/[a-z_][a-z0-9_]{0,126}/`.
 
 ### Possible optimizations for Variables
-Note that while technically you're required to both have every variable accessible at all times _and_ able to be assigned every type, Knight supports no form of introspection or runtime evaluation (without optional extensions such as `EVAL` or `VALUE`). That is, there's no way at runtime to dynamically assign/lookup a variable. So, if you can prove that a variable is unused after a certain point, or is only assigned a specific type, you should feel free to perform optimizations.
+Note that while technically you're required to both have every variable accessible at all times _and_ able to be assigned every type, Knight supports no form of introspection or runtime evaluation (without optional extensions such as `EVAL` or `VARIABLE`). That is, there's no way at runtime to dynamically assign/lookup a variable. So, if you can prove that a variable is unused after a certain point, or is only assigned a specific type, you should feel free to perform optimizations.
 
 ## Variable Evaluation
 When evaluated, the variable must return the value previously assigned to it, unevaluated. That is, if you say had `= foo BLOCK (QUIT 1)` beforehand and later on evaluated `foo`, it should return the block, and _not_ quit the program. Note that it's possible for multiple variables to be associated with the same object within Knight (e.g. `= foo (= bar ...)`).
@@ -1233,13 +1233,13 @@ The function `X` is explicitly reserved for extensions (especially functions): K
 
 Since its semantics are entirely implementation defined, it's possible to "overload" it. That is, unlike how `R`, `RAND`, `RAND_INT`, etc. are all the same function, implementations may choose to have different functions starting with `X`, e.g., `X_OPENFILE`, `X_READFILE`, `X_CLOSEFILE`.
 
-### <a name=ext-value></a> `VALUE string`: Dynamically look up variables
+### <a name=ext-variable></a> `VARIABLE string`: Dynamically look up variables
 This function could convert its argument to a string, and then interpret it as a variable name and lookup that value.
 
 #### Examples
 ```knight
 ; = ab 3
-: OUTPUT VALUE + "a" "b" # prints out 3
+: OUTPUT VARIABLE + "a" "b" # prints out 3
 ```
 
 ### <a name=ext-assign-to-strings></a> Assign to strings within `=`
