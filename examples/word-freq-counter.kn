@@ -22,7 +22,7 @@
 		 	: = acc ''
 		) (
 			# lower-case upper-case ones
-			; & < ASCII c 97
+			; & < c 'a'
 				: = c ASCII (+ ASCII c 32)
 			: = acc + acc c
 		)
