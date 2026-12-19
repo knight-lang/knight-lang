@@ -120,11 +120,11 @@ class Sections
     case section.downcase.to_sym
     when :all then ALL
     when :function, :functions then FUNCTION
-    when :nullary then NULLARY
-    when :unary then UNARY
-    when :binary then BINARY
-    when :ternary then TERNARY
-    when :quaternary then QUATERNARY
+    when :nullary, :'0' then NULLARY
+    when :unary, :'1' then UNARY
+    when :binary, :'2' then BINARY
+    when :ternary, :'3' then TERNARY
+    when :quaternary, :'4' then QUATERNARY
     when :types then TYPES
     when :syntax then SYNTAX
     when :variable then VARIABLE
