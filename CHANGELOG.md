@@ -1,7 +1,11 @@
+# Knight 3.2.0 Changelog from Knight 3.1.1
+- Updated `PROMPT`'s specs to require a lone trailing `\r` to be removed too. Previously, the specs required JUST a trailing `\r` (which is only possible at EoF) to be retained, but the tester forbade this. The spec (and its examples) have been tweaked to match the tester. Some implementations may need to be updated.
+- Renamed `VALUE` extension to be `VARIABLE`, as its name makes more sense makes more sense.
+
+
 # Knight 3.1.1 Changelog from Knight 3.1.0
 - Dropped the requirement that `QUIT` flush stdout upon exit. It was originally added to ensure that all `DUMP`s were flushed upon normal program exit, however nearly all language runtimes do this upon normal exit. (There may be a change in a future version to make this requirement explicit)
 - Slightly changed how `<` and `>` comparisons work: Previously, comparing lists that contained non-comparable elements was defined if those elements were never encountered (e.g. `> (+ ,0 ,BLOCK foo) (+ ,1 ,BLOCK foo)`). Now, it's undefined behaviour to even call `<` or `>` if any element in either list is non-comparable.
-- Renamed `VALUE` extension to be `VARIABLE`, as its name makes more sense makes more sense.
 
 # Knight 3.1.0 Changelog from Knight 3.0.0
 - Added required upper bound for expression nesting: 256
