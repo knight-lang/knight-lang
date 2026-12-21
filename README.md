@@ -34,11 +34,12 @@ The following is the list of all languages that I've written it in:
 
 | Language | Version | 100% Spec Conformance | Documented | Notes |
 | -------- |---------|:---------------------:|:----------:|-------|
-| [Go](https://github.com/knight-lang/go) | (pre-)3.0 | X | X | The "exemplar" Knight implementation: Simply made, fully documented. |
-| [Rust](https://github.com/knight-lang/rust) | (pre-)3.0 | X |   | Captures _all_ UB if you enable `strict-compliance`. Also has most extensions |
-| [AWK](https://github.com/knight-lang/awk) | 2.0.1 | X | X | Unfortunately, MacOS's awk segfaults on `DUMP PROMPT` sometimes. Other than that, it works. |
-| [C](https://github.com/knight-lang/c/tree/master/ast) | 2.0.1 | X | X | Fully functional  |
+| [Go](https://github.com/knight-lang/go) | 3.1.1 | X | X | The "exemplar" Knight implementation: Simply made, fully documented. |
+| [Rust](https://github.com/knight-lang/rust) | 3.1.1 | X |   | Captures _all_ UB if you enable `compliance`. Also has most extensions |
+| [AWK](https://github.com/knight-lang/awk) | 3.1.1 | X | X | Unfortunately, MacOS's awk segfaults on `DUMP PROMPT` sometimes. Other than that, it works. |
+| [C](https://github.com/knight-lang/c/tree/master/ast) | 3.1.1 | X | X | The fastest version (to date). |
 | [C++](https://github.com/knight-lang/cpp) | 2.0.1 | X | X | Works with C++17 |
+<!--
 | [JavaScript](https://github.com/knight-lang/javascript) | 2.0.1 | X | X | Fully Functional, although it requires Node.js for the OS-related functions. |
 | [Knight](https://github.com/knight-lang/knight-lang/blob/master/examples/knight.kn) | 2.0.1 |   |   | Yes, this is a Knight interpreter, written in Knight. |
 | [Perl](https://github.com/knight-lang/perl) | 2.0.1 | X | X | Fully Functional on at least v5.18. |
@@ -53,7 +54,7 @@ The following is the list of all languages that I've written it in:
 | [Kotlin](https://github.com/knight-lang/kotlin) | 1.0 | X | X | Fully funcitonal, and barring `` ` ``, can be compiled to native. |
 | [Python](https://github.com/knight-lang/python) | 1.0 | X | X | Fully Functional, though `setrecursionlimit` is needed to ensure "FizzBuzz in Knight in Python" works. |
 | [Haskell](https://github.com/knight-lang/haskell) | pre-1.0 |   |  | ish | X | Works for an older spec of Knight, needs to be updated. |
-
+ -->
 ## Personal Languages
 I love language design, and have written quite a few programming languages. I generally try to get the languages fleshed out enough so that I can write a fully compliant Knight interpreter in it.
 
