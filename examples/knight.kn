@@ -136,7 +136,7 @@
 
 ; = iswhitespace BLOCK (
 	: | (? chr newline)
-	  | (? chr ASCII 13) # carrige return
+	  | (? chr ASCII 13) # carriage return
 	  | (? chr ' ')
 	  | (? chr '	') # tab
 	  | (? chr '(')
