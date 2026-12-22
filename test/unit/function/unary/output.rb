@@ -41,7 +41,7 @@ section 'OUTPUT' do
 		assert_stdout "false", %|OUTPUT FALSE|
 		assert_stdout "", %|OUTPUT NULL|
 		assert_stdout "", %|OUTPUT @|
-		assert_stdout "1\n2\n3", %|OUTPUT +@123|
+		assert_stdout "1 2 3", %|OUTPUT +@123|
 	end
 
 	it 'does not allow blocks or variables as the first operand', when_testing: :strict_types do

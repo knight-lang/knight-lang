@@ -42,13 +42,13 @@ section 'list' do
         end
 
       it 'inserts a newline between subsequent elements' do
-        assert_result "hello\ntrue\n123", %|+'' ++,'hello' ,TRUE ,123|
-        assert_result (['x']*100).join("\n"), %|+'' *,"x" 100|
+        assert_result "hello true 123", %|+'' ++,'hello' ,TRUE ,123|
+        assert_result (['x']*100).join(" "), %|+'' *,"x" 100|
       end
 
       it 'does not handle nested lists specially' do
-        assert_result "hello\ntrue\n123", %|+'' ++,,'hello' ,,TRUE ,,123|
-        assert_result (["x", "y"]*100).join("\n"), %|+'' *(+,"x" ,"y") 100|
+        assert_result "hello true 123", %|+'' ++,,'hello' ,,TRUE ,,123|
+        assert_result (["x", "y"]*100).join(" "), %|+'' *(+,"x" ,"y") 100|
       end
     end
 

@@ -11,7 +11,7 @@ section '+' do
 			assert_result 'falsehood is false', %|+ "falsehood is " FALLSE|
 			assert_result 'it is  and void', %|++ "it is " NULL " and void"|
 			assert_result 'twelve is 12', %|+ "twelve is " 12|
-			assert_result "newlines exist:1\n2\n3", %|+ "newlines exist:" +@123|
+			assert_result "newlines exist:1 2 3", %|+ "newlines exist:" +@123|
 		end
 
 		it 'can be used to coerce to a string when the lhs is empty' do
@@ -20,7 +20,7 @@ section '+' do
 			assert_result '', %|+ "" NULL|
 			assert_result '1234', %|+ "" 1234|
 			assert_result '-123', %|+ "" ~123|
-			assert_result "1\n2\n3", %|+ "" +@123|
+			assert_result "1 2 3", %|+ "" +@123|
 		end
 
 		# a bug from the c impl

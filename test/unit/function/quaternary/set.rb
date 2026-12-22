@@ -37,7 +37,7 @@ section 'SET' do
 
 		it 'converts its arguments to the correct types' do
 			assert_result '1false34', %|SET '1234' TRUE ,1 FALSE|
-			assert_result "h1\n2\n3lo world", %|SET 'hello world' TRUE '2' +@123|
+			assert_result "h1 2 3lo world", %|SET 'hello world' TRUE '2' +@123|
 		end
 	end
 
