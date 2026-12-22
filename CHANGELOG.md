@@ -6,6 +6,7 @@
 - Changed parsing specs so that only a prefix of the function name needs to be supported—`R`, `RA`, `RAN`, `RAND`, `RANDO`, `RANDOM`. Anything else with that prefix (like `RETURN`) is UB and now implementations can do what they want. Additionally, trailing function characters after the name are banned (so `RANDOMFOO` is UB)
 - (Potentially) updated `DUMP` to `DEBUG` and return a string representation
 - (Maybe) remove `NULL`---`PROMPT` no longer returns it, `OUTPUT` returns its arg, and `WHILE` does something else, idk
+- List -> String conversion now joins on spaces not newlines
 
 ## Extension functions that have been udpated:
 - Renamed `VALUE` extension to be `VARIABLE`, as its name makes more sense.

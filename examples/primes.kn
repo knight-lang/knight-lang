@@ -48,5 +48,5 @@
 #
 ; = newline ASCII 10
 ; OUTPUT +++ "The primes from 2-" max " are:" newline
-; OUTPUT ^ primes " "
+; OUTPUT primes
 : OUTPUT newline
