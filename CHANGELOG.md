@@ -1,6 +1,17 @@
-# Knight 3.2.0 Changelog from Knight 3.1.1
-- Updated `PROMPT`'s specs to require a lone trailing `\r` to be removed too. Previously, the specs required JUST a trailing `\r` (which is only possible at EoF) to be retained, but the tester forbade this. The spec (and its examples) have been tweaked to match the tester. Some implementations may need to be updated.
-- Renamed `VALUE` extension to be `VARIABLE`, as its name makes more sense makes more sense.
+# Knight 4.0 Changelog from Knight 3.1.1 (rough draft)
+
+## Stdlib functions that have been updated:
+- Updated `PROMPT` to never strip trailing characters (i.e. `\r\n`, `\r`, and `\n` should all be retained). There was too much variability between languages, and it was problematic. Also, no longer returns `NULL`---you can check EOF by just whether it's equal to `""`.
+- Updated `OUTPUT` to no longer print a trailing newline, and returns its argument (before coercion; but maybe after? haven't decided )
+- Changed parsing specs so that only a prefix of the function name needs to be supported—`R`, `RA`, `RAN`, `RAND`, `RANDO`, `RANDOM`. Anything else with that prefix (like `RETURN`) is UB and now implementations can do what they want. Additionally, trailing function characters after the name are banned (so `RANDOMFOO` is UB)
+- (Potentially) updated `DUMP` to `DEBUG` and return a string representation
+- (Maybe) remove `NULL`---`PROMPT` no longer returns it, `OUTPUT` returns its arg, and `WHILE` does something else, idk
+
+## Extension functions that have been udpated:
+- Renamed `VALUE` extension to be `VARIABLE`, as its name makes more sense.
+- Added recommendations for how to minimally invasively do block params (`CALL foo{ 1 2 3 }`, and `BLOCK{hello world}`)
+- Renamed `HANDLE` to `CATCH` and `YEET` to `THROW` now that the specs support it
+- Rename `` ` `` to `SYSTEM`, and recommend `` ` `` for string interpolation (maybe)
 
 
 # Knight 3.1.1 Changelog from Knight 3.1.0
