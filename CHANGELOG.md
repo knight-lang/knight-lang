@@ -1,6 +1,7 @@
 # Knight 3.2.0 Changelog from Knight 3.1.1
 - Updated `PROMPT`'s specs to require a lone trailing `\r` to be removed too. Previously, the specs required JUST a trailing `\r` (which is only possible at EoF) to be retained, but the tester forbade this. The spec (and its examples) have been tweaked to match the tester. Some implementations may need to be updated.
 - Renamed `VALUE` extension to be `VARIABLE`, as its name makes more sense makes more sense.
+- Update parsing specs slightly so instead of "starts with the first character of the function name" it's strict subsets; e.g. no longer `R[A-Z_]*` but now `R|RA|RAN|RAND|RANDO|RANDOM(?![A-Z])`
 
 
 # Knight 3.1.1 Changelog from Knight 3.1.0
