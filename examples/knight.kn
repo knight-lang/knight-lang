@@ -91,7 +91,7 @@
 	: IF !? type_list [value
 		: DUMP []value
 	; = dump_args []value
-	; OUTPUT "[\"
+	; OUTPUT "["
 	; & dump_args
 		; = _dump_stack + ,dump_args _dump_stack
 		; = value [dump_args
@@ -100,13 +100,13 @@
 		; = _dump_stack + ,dump_args ]_dump_stack
 
 		; WHILE dump_args
-			; OUTPUT ", \"
+			; OUTPUT ", "
 			; = value [dump_args
 			; CALL dump_value
 			; = dump_args ][_dump_stack
 			: = _dump_stack + ,dump_args ]_dump_stack
 		: = _dump_stack ]_dump_stack
-	: OUTPUT "]\"
+	: OUTPUT "]"
 )
 
 ################################################################################
@@ -197,7 +197,7 @@
 	; = block BLOCK !?chr quote
 	; = string CALL take_while
 	; & (CALL iseof)
-		; OUTPUT ++ 'unterminated quote: ' quote string
+		; OUTPUT +++ 'unterminated quote: ' quote string newline
 		: QUIT 1
 	; CALL advance # remove trailing quote, if one exists
 	: + ,type_string ,string
@@ -233,7 +233,7 @@
 ; = parse BLOCK (
 	; CALL strip_whitespace_and_comments
 	; & CALL iseof 
-		; OUTPUT 'end of stream encountered when a token was expected.'
+		; OUTPUT + 'end of stream encountered when a token was expected.' newline
 		: QUIT 1
 	: IF CALL isdigit
 		: CALL parse_integer
@@ -260,6 +260,13 @@
 ; = next_string BLOCK ; CALL next_arg : CALL to_string
 ; = next_boolean BLOCK ; CALL next_arg : CALL to_boolean
 ; = next_list BLOCK ; CALL next_arg : CALL to_list
+
+; = bad_type BLOCK (
+	; OUTPUT ++ "bad type for '" name "': "
+	; OUTPUT [value
+	; OUTPUT newline
+	: QUIT 1
+)
 
 # Looks up a function. The returned function is a block that expects that `args` are filled.
 ; = tmpstack @
@@ -296,14 +303,15 @@
 		: = value tmp
 
 	: IF (? name 'O') : +,1 ,BLOCK
-		; OUTPUT CALL next_string # the interpreter should handle output for us.
-		: +,type_null ,NULL
+		; CALL run_next_arg
+		; OUTPUT CALL to_string # the interpreter should handle output for us.
+		: value
 
 	: IF (? name 'A') : +,1 ,BLOCK
 		; CALL run_next_arg
 		: IF ? type_integer [value : +,type_string  ,ASCII []value
 		: IF ? type_string  [value : +,type_integer ,ASCII []value
-		; OUTPUT +'bad type for `A`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name ',') : +,1 ,BLOCK
 		: +,type_list ,,CALL run_next_arg
@@ -312,42 +320,42 @@
 		; CALL run_next_arg
 		: IF ? type_string [value  : +,type_string  ,([[]value)
 		: IF ? type_list [value    : [[]value
-		; OUTPUT +'bad type for `[`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name ']') : +,1 ,BLOCK
 		; CALL run_next_arg
 		: IF ? type_string [value  : +,type_string  ,(][]value)
 		: IF ? type_list [value    : +,type_list    ,(][]value)
-		; OUTPUT +'bad type for `]`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name '+') : +,2 ,BLOCK
 		; CALL run_next_arg
 		: IF ? type_integer [value : +,type_integer ,(+ []value CALL next_integer)
 		: IF ? type_string [value  : +,type_string  ,(+ []value CALL next_string)
 		: IF ? type_list [value    : +,type_list    ,(+ []value CALL next_list)
-		; OUTPUT +'bad type for `+`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name '-') : +,2 ,BLOCK
 		; CALL run_next_arg
 		: IF ? type_integer [value : +,type_integer ,(- []value CALL next_integer)
-		; OUTPUT +'bad type for `-`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name '*') : +,2 ,BLOCK
 		; CALL run_next_arg
 		: IF ? type_integer [value : +,type_integer ,(* []value CALL next_integer)
 		: IF ? type_string [value  : +,type_string  ,(* []value CALL next_integer)
 		: IF ? type_list [value    : +,type_list    ,(* []value CALL next_integer)
-		; OUTPUT +'bad type for `*`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name '%') : +,2 ,BLOCK
 		; CALL run_next_arg
 		: IF ? type_integer [value : +,type_integer ,(% []value CALL next_integer)
-		; OUTPUT +'bad type for `%`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name '/') : +,2 ,BLOCK
 		; CALL run_next_arg
 		: IF ? type_integer [value : +,type_integer ,(/ []value CALL next_integer)
-		; OUTPUT +'bad type for `/`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name '^') : +,2 ,BLOCK
 		; CALL run_next_arg
@@ -358,7 +366,7 @@
 			; = value [tmpstack
 			; = tmpstack ]tmpstack
 			: +,type_string ,CALL join_list
-		; OUTPUT +'bad type for `^`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name '?') : +,2 ,BLOCK
 		; CALL next_arg
@@ -370,7 +378,7 @@
 		: IF ? type_string [value  : +,type_boolean ,(< []value CALL next_string)
 		: IF ? type_list [value    : +,type_boolean ,(< []value CALL next_list)
 		: IF ? type_boolean [value : +,type_boolean ,(< []value CALL next_boolean)
-		; OUTPUT +'bad type for `<`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name '>') : +,2 ,BLOCK
 		; CALL run_next_arg
@@ -378,7 +386,7 @@
 		: IF ? type_string [value  : +,type_boolean ,(> []value CALL next_string)
 		: IF ? type_list [value    : +,type_boolean ,(> []value CALL next_list)
 		: IF ? type_boolean [value : +,type_boolean ,(> []value CALL next_boolean)
-		; OUTPUT +'bad type for `>`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name '&') : +,2 ,BLOCK
 		: IF CALL next_boolean
@@ -392,7 +400,6 @@
 
 	: IF (? name ';') : +,2 ,BLOCK
 		; CALL run_next_arg
-		#; DUMP args
 		: CALL run_next_arg
 
 	: IF (? name '=') : +,2 ,BLOCK
@@ -419,7 +426,7 @@
 			: +,type_list ,GET []value CALL next_integer CALL next_integer
 		: IF ? type_string [value
 			: +,type_string ,GET []value CALL next_integer CALL next_integer
-		; OUTPUT +'bad type for `G`: ' [value QUIT 1
+		: CALL bad_type
 
 	: IF (? name 'S') : +,4 ,BLOCK
 		; CALL run_next_arg
@@ -427,9 +434,9 @@
 			: +,type_list ,SET []value CALL next_integer CALL next_integer CALL next_list
 		: IF ? type_string [value
 			: +,type_string ,SET []value CALL next_integer CALL next_integer CALL next_string
-		; OUTPUT +'bad type for `S`: ' [value QUIT 1
+		: CALL bad_type
 
-	; OUTPUT ++ 'unknown function `' name '`.'
+	; OUTPUT +++ "unknown function '" name "'." newline
 	: QUIT 1
 )
 
@@ -442,7 +449,7 @@
 	: IF ? type_variable	[value
 		: = value 
 			| ([GET variables []value 1)
-				; OUTPUT +'undefined variable: ' GET variable_names []value 1
+				; OUTPUT ++'undefined variable: ' GET variable_names []value 1 newline
 				: QUIT 1
 
 	; = args_stack + ,args args_stack

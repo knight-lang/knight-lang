@@ -11,8 +11,11 @@
 
 	# Use the fact that `IF` is an expression, not a statement like in some
 	# languages (eg python, javascript, etc).
-	: OUTPUT
+	; OUTPUT
 		: IF ! (% i 15) "FizzBuzz"
 		: IF ! (% i 5)  "Fizz"
 		: IF ! (% i 3)  "Buzz" i
+
+	# Print the trailing newline (`OUTPUT` doesn't do so)
+	: OUTPUT ASCII 10 # 10 is newline
 )

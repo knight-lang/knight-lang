@@ -2,7 +2,7 @@
 # is actually **undefined behaviour**, since it goes beyond the callstack
 # size specified in the specs (1024)
 ; = recursive BLOCK
-	; OUTPUT (= depth + depth 1)
+	; OUTPUT ++ "Depth: " (= depth + depth 1) ASCII 10
 	: CALL recursive
 ; = depth 0
 : CALL recursive

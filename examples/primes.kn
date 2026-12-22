@@ -4,7 +4,7 @@
 #
 # Read the maximum number from stdin, converting it to an integer.
 #
-; OUTPUT "upper bound? \"
+; OUTPUT "upper bound? "
 ; = max + 0 PROMPT
 
 #
@@ -46,5 +46,7 @@
 #
 # Printout all the primes
 #
-; OUTPUT ++ "The primes from 2-" max " are:"
-: OUTPUT ^ primes " "
+; = newline ASCII 10
+; OUTPUT +++ "The primes from 2-" max " are:" newline
+; OUTPUT ^ primes " "
+: OUTPUT newline

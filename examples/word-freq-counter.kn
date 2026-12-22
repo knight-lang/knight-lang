@@ -2,6 +2,10 @@
 
 ## Prints out how frequently words are encountered. Input must be piped
 # to stdin.
+#
+# Example usage:
+#    cat README.md | knight -f examples/word-freq-counter.kn
+##
 
 # Is `c` not a word char? everything other than `[A-Za-z]` is a non-word char.
 ; = isnword BLOCK (
@@ -11,6 +15,23 @@
 	(& > a 90 < a 97 ) # above Z below a
 )
 
+# Delete a trialing `\r`, `\n`, or `\r\n` if it exists.
+; = chomp BLOCK (
+	# Delete trailing `\r` if it exists
+	; & (& line ? 13 (ASCII GET line (- LENGTH line 1) 1)) (
+		: = line (SET line (- LENGTH line 1) 1 "")
+	)
+
+	# Delete trailing `\n` if it exists
+	; & (& line ? 10 (ASCII GET line (- LENGTH line 1) 1)) (
+		: = line (SET line (- LENGTH line 1) 1 "")
+	)
+
+	# Return the line
+	: line
+)
+
+# Split `line` into its words
 ; = split BLOCK (
 	; = words @
 	; = acc ''
@@ -34,7 +55,8 @@
 ; = tally_counts @
 
 # tally up all words
-; WHILE ! ? NULL (= line PROMPT) (
+; WHILE (= line PROMPT) (
+	; CALL chomp
 	; CALL split
 	: WHILE words (
 		; = word [words
@@ -76,9 +98,10 @@
 
 # Print it all out
 : WHILE tally_words (
-	; OUTPUT + (= word [tally_words) "\"
-	; OUTPUT + (* ' ' (- max_len LENGTH word)) " \"
+	; OUTPUT (= word [tally_words)
+	; OUTPUT (* ' ' (- max_len LENGTH word))
 	; OUTPUT [ tally_counts
+	; OUTPUT ASCII 10
 	; = tally_words ]tally_words
 	: = tally_counts ]tally_counts
 )

@@ -1,3 +1,10 @@
+# Assign variables
 ; = greeting 'Hello'
 ; = where 'world'
-: OUTPUT +++ greeting ', ' where '!'
+
+# Print the greeting
+; OUTPUT +++ greeting ', ' where '!'
+
+# Output does not add a trailing newline, so do it ourselves.
+: OUTPUT ASCII 10
+

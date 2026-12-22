@@ -4,7 +4,7 @@
 # define their own "function"s, which are executed via the `CALL` function.
 #
 # Unlike functions in other languages, `BLOCK`s in Knight cannot be passed any
-# arguments (which makes them dramatically more easy to implement), and Knight
+# arguments (which makes them dramatically easier to implement), and Knight
 # programs have to rely upon the caller setting variables before `CALL`ing them.
 ; = fibonacci BLOCK (
 	IF (< n 2) (
@@ -21,4 +21,6 @@
 )
 
 ; = n 15
-: OUTPUT CALL fibonacci
+; OUTPUT ++ "The fibonacci number " n " is "
+; OUTPUT CALL fibonacci
+: OUTPUT ASCII 10 # trailing newline
