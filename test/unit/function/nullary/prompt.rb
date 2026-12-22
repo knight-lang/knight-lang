@@ -54,4 +54,12 @@ section 'PROMPT' do
 		assert_result :null, %|; PROMPT PROMPT|, stdin: "foobar\r\n"
 		assert_result :null, %|; PROMPT PROMPT|, stdin: "foobar\n"
 	end
+
+	it 'handles final cr and newlines as expected' do
+		assert_result "foo",   %|PROMPT|, stdin: "foo"
+		assert_result "foo",   %|PROMPT|, stdin: "foo\r"
+		assert_result "foo",   %|PROMPT|, stdin: "foo\r\n"
+		assert_result "foo\r", %|PROMPT|, stdin: "foo\r\r\n"
+		assert_result "foo\r\r", %|PROMPT|, stdin: "foo\r\r\r\n"
+	end
 end
