@@ -1,7 +1,16 @@
 # Knight 3.2.0 Changelog from Knight 3.1.1
-- Updated `PROMPT`'s specs to require a lone trailing `\r` to be removed too. Previously, the specs required JUST a trailing `\r` (which is only possible at EoF) to be retained, but the tester forbade this. The spec (and its examples) have been tweaked to match the tester. Some implementations may need to be updated.
-- Renamed `VALUE` extension to be `VARIABLE`, as its name makes more sense makes more sense.
-- Update parsing specs slightly so instead of "starts with the first character of the function name" it's strict subsets; e.g. no longer `R[A-Z_]*` but now `R|RA|RAN|RAND|RANDO|RANDOM(?![A-Z])`
+
+Breaking Changes for Implementations:
+- **List to String conversion now joins with space instead of newline**. The previous version was almost never useful in actual Knight programs, and the spaces are more convenient visually. This is a breaking change for implementations.
+
+Tightening Specs:
+- **Updated `PROMPT`'s specs** to require a lone trailing `\r` (i.e. at EOF) to be removed too. Previously, the specs required this to be retained, but the tester forbade this, and so all implementations using the unit tester were technically non-compliant. Instead of updating all implementations, the specs have been updated.
+- **Tightened the requirements for function names**---now, instead of functions being "any amount of upper case letters", they are the exact name of a function, or a prefix thereof (including just the initial character). All existing implementations are compliant under the new rules, but Knight programs that used non-standard variations (eg `RANDINT` instead of `RANDOM`) are now illegal. This allows implementations to add custom functions without needing to use the `X` prefix (eg `RETURN` now no longer clashes with `RANDOM`).
+
+Extensions:
+- Renamed the `VALUE` extension to be `VARIABLE`, as its name makes more sense.
+- Add recommendations for the "block with arguments" extension (`CALL foo{ 1 2 3 }`, and `BLOCK{hello world}`)
+- Renamed the awkwardly-named `YEET` extension to `THROW`, now that the specs allow for it.
 
 
 # Knight 3.1.1 Changelog from Knight 3.1.0

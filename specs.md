@@ -138,11 +138,16 @@ Implementations are required to support variable names of at most 127 characters
 Implementations are only required to support a maximum of 65535 variables (however they may support more than that if they want). If a Knight program ever has more than 65535 variables, including variables only ever encountered during parsing (but are never executed, eg `IF FALSE variable`), it is **undefined behaviour**.
 
 ## <a name=parsing-functions></a> Functions
-In Knight, there are two different styles of functions: symbolic and word-based. In both cases, the function is uniquely identified by its first character; the distinction merely determines how the name is parsed.
+In Knight, there are two different styles of functions: symbolic and word-based. In both cases, the function is able to uniquely identified by its first character; the distinction merely determines how the name is parsed.
 
-Word-based functions start with a single uppercase letter (ie `A` (`0x41`) through `Z` (`0x5a`)), such as `I` for `IF` or `R` for `RANDOM`, and may contain any amount of upper case letters and `_` (`0x5f`) afterwards. This means that `R`, `RAND`, `RANDOM`, `RAND_INT`, `RAND_OM_NUMBER` `R___`, etc. are all the same function—the `R` function.
+Symbolic functions are functions that are just single symbol, such as `;` or `%`. Unlike word-based functions, they should not consume additional characters following them. The character stream `+++` should be parsed identically to `+ + +`—three separate addition functions.
 
-In contrast, symbolic functions are functions that are a single symbol, such as `;` or `%`. Unlike word-based functions, they should not consume additional characters following them. The character stream `+++` should be parsed identically to `+ + +`—three separate addition functions.
+Word-based functions start with a single uppercase letter (ie `A` (`0x41`) through `Z` (`0x5a`)), and must exactly match a function name, or a prefix of it: For example, to represent the [`RANDOM`](#fn-random), a Knight program could write out `R`, `RA`, `RAN`, `RAND`, `RANDO`, or `RANDOM`. However, `RANDOMINT` would not be allowed (`RANDOMINT` is not a prefix), nor would `RANDINT` be (although both `RANDOM` and `RANDINT` share `RAND` as a prefix, `RANDINT` is not itself a prefix of `RANDOM`). It is **undefined behaviour** for a word function to not exactly map to a function name or a prefix thereof.
+
+> [!NOTE]
+> Knight was very intentionally designed so every word-based function is uniquely identifiable by the initial
+> character---such as `O` for `OUTPUT`, `R` for `RANDOM`, etc.---and contain only uppercase letters. Implementations
+> are free to parse the first character as the name of the function, and then ignore any remaining upper-case letters.
 
 Every function has a predetermined arity: There are no variadic functions. After parsing a function's name, an amount of expressions corresponding to that function's arity should be parsed: For example, after parsing a `+`, two expressions must be parsed, such as `+ 1 2`. It is **undefined behaviour** for a program to contain fewer expressions than are required for the function. While not necessary, it's recommended to provide some form of error message (if easy to implement), such as `line 10: missing argument 2 for '+'`, or even `missing an argument for '+'`.
 
@@ -246,27 +251,32 @@ string     := "'" , {NON_SINGLE} , "'"
 
 (* Functions *)
 nullary    := "@"
-            | ("T" | "F" | "N" | "P" | "R") , {UPPER}
+            | ("T" | "TR" | "TRU" | "TRUE")
+            | ("F" | "FA" | "FAL" | "FALS" | "FALSE")
+            | ("N" | "NU" | "NUL" | "NULL")
+            | ("P" | "PR" | "PRO" | "PROM" | "PROMP" | "PROMPT")
+            | ("R" | "RA" | "RAN" | "RAND" | "RANDO" | "RANDOM")
             ;
 
 unary      := ":" | "!" | "~" | "," | "[" | "]"
-            | ("B" | "C" | "Q" | "D" | "O" | "L" | "A") , {UPPER}
+            | ("B" | "BL" | "BLO" | "BLOC" | "BLOCK")
+            | ("C" | "CA" | "CAL" | "CALL")
+            | ("Q" | "QU" | "QUI" | "QUIT")
+            | ("D" | "DU" | "DUM" | "DUMP")
+            | ("O" | "OU" | "OUT" | "OUTP" | "OUTPU" | "OUTPUT")
+            | ("L" | "LE" | "LEN" | "LENG" | "LENGT" | "LENGTH")
+            | ("A" | "AS" | "ASC" | "ASCI" | "ASCII")
             ;
 
 binary     := "+" | "-" | "*" | "/" | "%" | "^"
             | "<" | ">" | "?" | "&" | "|" | ";" | "="
-            | "W" , {UPPER}
+            | ("W" | "WH" | "WHI" | "WHIL" | "WHILE")
             ;
 
-ternary    := ("I" | "G") , {UPPER} ;
+ternary    := ("I" | "IF")
+            | ("G" | "GE" | "GET") ;
 
-quaternary := "S" , {UPPER} ;
-
-(* Character sequences *)
-UPPER := "_" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H"
-       | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q"
-       | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z"
-       ;
+quaternary := ("S" | "SE" | "SET") ;
 
 LOWER := "_" | "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h"
        | "i" | "j" | "k" | "l" | "m" | "n" | "o" | "p" | "q"
@@ -1260,7 +1270,7 @@ If you want to get really fancy, you could also do destructuring assignment—if
 ```
 
 ### <a name=ext-handle></a> `HANDLE unevaluated unevaluated`: Try-catch
-If your implementation doesn't immediately abort for errors, you may want to look at a "try-catch" function: The first argument should be evaluated, and its value returned as normal. However, if any errors occurred during this time, the second argument should be evaluated, and its value returned instead. You may also want to set the message of the exception to the variable `_` for fun.
+If your implementation doesn't immediately abort for errors, you may want to look at a "try-catch" function: The first argument should be evaluated, and its value returned as normal. However, if any errors occurred during this time, the second argument should be evaluated, and its value returned instead. You may also want to set the exception to the variable `_err` for fun.
 
 To implement this, you'll have to handle _some_ form of undefined behaviour (otherwise, there'd be no way to detect errors). Which ones you handle are up to you.
 
@@ -1269,8 +1279,8 @@ To implement this, you'll have to handle _some_ form of undefined behaviour (oth
 HANDLE (+1 2) 9 # => 3, because no errors occurred
 HANDLE (/1 0) 9 # => 9, because division by zero occurred
 
-# if you do the super-optional `_` part
-OUTPUT HANDLE (/ 1 0) _ # => prints out the division by zero error message
+# if you do the super-optional `_err` part
+OUTPUT HANDLE (/ 1 0) _err # => prints out the division by zero error message
 ```
 
 ### <a name=ext-yeet></a> `YEET string`: Throw an exception
