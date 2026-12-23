@@ -7,7 +7,8 @@ Tightening Specs:
 Extensions:
 - Renamed the `VALUE` extension to be `VARIABLE`, as its name makes more sense.
 - Add recommendations for the "block with arguments" extension (`CALL foo{ 1 2 3 }`, and `BLOCK{hello world}`)
-- Renamed the awkwardly-named `YEET` extension to `THROW`, now that the specs allow for it.
+- Renamed the awkwardly-named `YEET` to `HALT`, and upgraded into a recommended extension
+- Renamed the `HANDLE` to `TRYCATCH` , now that the specs allow it and `H` is taken by `HALT`.
 
 
 # Knight 3.1.1 Changelog from Knight 3.1.0

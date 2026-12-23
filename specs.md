@@ -1317,34 +1317,34 @@ If you want to get really fancy, you could also do destructuring assignment—if
 : OUTPUT b          # => prints out 2
 ```
 
-### <a name=ext-handle></a> `HANDLE unevaluated unevaluated`: Try-catch
+### <a name=ext-trycatch></a> `TRYCATCH unevaluated unevaluated`: Try-catch
 If your implementation doesn't immediately abort for errors, you may want to look at a "try-catch" function: The first argument should be evaluated, and its value returned as normal. However, if any errors occurred during this time, the second argument should be evaluated, and its value returned instead. You may also want to set the exception to the variable `_err` for fun.
 
 To implement this, you'll have to handle _some_ form of undefined behaviour (otherwise, there'd be no way to detect errors). Which ones you handle are up to you.
 
 #### Examples
 ```knight
-HANDLE (+1 2) 9 # => 3, because no errors occurred
-HANDLE (/1 0) 9 # => 9, because division by zero occurred
+TRYCATCH (+1 2) 9 # => 3, because no errors occurred
+TRYCATCH (/1 0) 9 # => 9, because division by zero occurred
 
 # if you do the super-optional `_err` part
-OUTPUT HANDLE (/ 1 0) _err # => prints out the division by zero error message
+OUTPUT TRYCATCH (/ 1 0) _err # => prints out the division by zero error message
 ```
 
-### <a name=ext-yeet></a> `YEET string`: Throw an exception
-Instead of implementing the normal method of aborting with an error (`; OUTPUT "errmsg" QUIT 1`), implementations could opt for `YEET`ing an error. If implementations abort immediately, this could be similar to the normal method. However, if they have exceptions, this could be used in conjunction with [`HANDLE`](#ext-handle) to create a custom error framework.
+### <a name=ext-halt></a> `HALT string`: Throw an exception
+Instead of implementing the normal method of aborting with an error (`; OUTPUT "errmsg" QUIT 1`), implementations could opt for `HALT`ing with an error. If implementations abort immediately, this could be similar to the normal method. However, if they have exceptions, this could be used in conjunction with [`TRYCATCH`](#ext-trycatch) to create a custom error framework.
 
 #### Examples
 ```knight
-YEET "oops" # => crash with the error message "oops"
+HALT "oops" # => crash with the error message "oops"
 
 ; = double_even BLOCK
 	: IF (% number 2)
-		: YEET "not even"
+		: HALT "not even"
 	: * number 2
 
 ; = number +0 PROMPT
-: HANDLE
+: TRYCATCH
 	: OUTPUT +++"double " number " is " CALL double_even
 	: OUTPUT +++"unable to double " number ":" _
 ```
