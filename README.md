@@ -34,27 +34,30 @@ The following is the list of all languages that I've written it in:
 
 | Language | Version | 100% Spec Conformance | Documented | Notes |
 | -------- |---------|:---------------------:|:----------:|-------|
-| [Go](https://github.com/knight-lang/go) | 3.1.1 | X | X | The "exemplar" Knight implementation: Simply made, fully documented. |
-| [Rust](https://github.com/knight-lang/rust) | 3.1.1 | X |   | Captures _all_ UB if you enable `compliance`. Also has most extensions |
-| [AWK](https://github.com/knight-lang/awk) | 3.1.1 | X | X | Unfortunately, MacOS's awk segfaults on `DUMP PROMPT` sometimes. Other than that, it works. |
-| [C](https://github.com/knight-lang/c/tree/master/ast) | 3.1.1 | X | X | The fastest version (to date). |
-| [C++](https://github.com/knight-lang/cpp) | 2.0.1 | X | X | Works with C++17 |
-<!--
-| [JavaScript](https://github.com/knight-lang/javascript) | 2.0.1 | X | X | Fully Functional, although it requires Node.js for the OS-related functions. |
-| [Knight](https://github.com/knight-lang/knight-lang/blob/master/examples/knight.kn) | 2.0.1 |   |   | Yes, this is a Knight interpreter, written in Knight. |
-| [Perl](https://github.com/knight-lang/perl) | 2.0.1 | X | X | Fully Functional on at least v5.18. |
-| [PHP](https://github.com/knight-lang/php) | 2.0.1 | X | X | Fully Functional, with type annotations. |
-| [Ruby](https://github.com/knight-lang/ruby) | 2.0.1 | X |   | A(n intentionally) hacky monkey-patched version exists. A better one:tm: will be made in the future. |
-| [sh (POSIX-Compliant)](https://github.com/knight-lang/shell) | 2.0.1 | X | X | 100% Spec complaint. Requires POSIX-2017 compliance at a minimum, but might be 2008-compliant (I haven't tested). |
-| [ZSH](https://github.com/knight-lang/zsh) | 2.0.1 | X | X | |
-| [Raku](https://github.com/knight-lang/raku) | 1.1 | X | X | Fully Functional, but quite slow. But hey, it was fun to write in. |
-| [Assembly (x86)](https://github.com/knight-lang/asm) | 1.0 |   |   | Functional enough to run the benchmark. A few auxiliary functions (eg `* STRING NUM`) are left. |
+| [Go](https://github.com/knight-lang/go) | 3.2.0 | X | X | The "exemplar" Knight implementation: Simply made, fully documented, and a few extensions. |
+<!-- | [Rust](https://github.com/knight-lang/rust) | 3.2.0 | X |   | Captures _all_ UB if you enable `compliance`. Also has most extensions | -->
+| [AWK](https://github.com/knight-lang/awk) | 3.2.0 | X | X | Unfortunately, MacOS's awk segfaults on `PROMPT`. Other than that, it works. |
+| [C](https://github.com/knight-lang/c) | 3.2.0 | X | X | The fastest version (to date). |
+| [C++](https://github.com/knight-lang/cpp) | 3.2.0 | X | X | Works with C++17 |
 | [C#](https://github.com/knight-lang/csharp) | 1.0 | X | X | Simple version without any documentation. It can be cleaned up slightly though. |
+| [JavaScript](https://github.com/knight-lang/javascript) | 3.2.0 | X | X | Fully Functional, although it requires Node.js for the OS-related functions. |
+| [Knight](https://github.com/knight-lang/knight-lang/blob/master/examples/knight.kn) | 3.2.0 | [^1] |   | Yes, this is a Knight interpreter, written in Knight. |
+| [Perl](https://github.com/knight-lang/perl) | 3.2.0 | X | X | Fully Functional on at least v5.18; contains both a module-based version and a standalone file |
+| [PHP](https://github.com/knight-lang/php) | 3.2.0 | X | X | Fully Functional, with type annotations. |
+| [Python](https://github.com/knight-lang/python) | 3.2.0 | X | X | Fully Functional, though `setrecursionlimit` is needed to ensure "FizzBuzz in Knight in Python" works. |
+| [Raku](https://github.com/knight-lang/raku) | 3.2.0 | X | X | Fully Functional, but quite slow. But hey, it was fun to write in. |
+| [sh (POSIX-Compliant)](https://github.com/knight-lang/shell) | 3.2.0 | X | X | 100% Spec complaint. Requires POSIX-2017 compliance at a minimum, but might be 2008-compliant (I haven't tested). |
+| [ZSH](https://github.com/knight-lang/zsh) | 3.2.0 | X | X | |
+| [Assembly (x86)](https://github.com/knight-lang/asm) | 1.0 |   |   | Functional enough to run the benchmark. A few auxiliary functions (eg `* STRING NUM`) are left. |
+| [Haskell](https://github.com/knight-lang/haskell) | pre-1.0 |   |   | Works for an older spec of Knight, needs to be updated. |
+<!--
+| [Ruby](https://github.com/knight-lang/ruby) | 2.0.1 | X |   | A(n intentionally) hacky monkey-patched version exists. A better one:tm: will be made in the future. |
 | [Java](https://github.com/knight-lang/java) | 1.0 | X |   | Simple version without any documentation. It can be cleaned up slightly though. |
 | [Kotlin](https://github.com/knight-lang/kotlin) | 1.0 | X | X | Fully funcitonal, and barring `` ` ``, can be compiled to native. |
-| [Python](https://github.com/knight-lang/python) | 1.0 | X | X | Fully Functional, though `setrecursionlimit` is needed to ensure "FizzBuzz in Knight in Python" works. |
-| [Haskell](https://github.com/knight-lang/haskell) | pre-1.0 |   |  | ish | X | Works for an older spec of Knight, needs to be updated. |
  -->
+
+[^1]: Unfortunately, due to how `PROMPT` in Knight works, "Knight in Knight" cannot be 100% compliant, as carriage returns inside strings are stripped: `DUMP "hello<carriage return><newline>there"` will output `"hello\nthere"`.
+
 ## Personal Languages
 I love language design, and have written quite a few programming languages. I generally try to get the languages fleshed out enough so that I can write a fully compliant Knight interpreter in it.
 
@@ -72,7 +75,7 @@ In addition, the following is a list of languages which I want to write an imple
 
 | Language | Notes |
 | :------- | ----- |
-| Elixir | Probably the next one I'll do. |
+| Elixir | Maybe the next one I'll do. |
 | Lua | Planned for somepoint soon. |
 | SML | Eventually. I used this in college, and enjoyed it. |
 | Racket | Eventually. I used this in college, and enjoyed it. |
@@ -155,4 +158,3 @@ Tokens may follow directly one after another (eg `1a` is parsed as `1` and then 
 4. Between an identifier and a number, such as `+ a 3`.
 
 Additionally, while not technically whitesapce, `(`, `)`, and `:` can be safely interpreted as whitespace as well. As such, expressions such as `OUTPUT * a (IF b 3 b)` can be written as `O*aIb 3b`.
- -->
