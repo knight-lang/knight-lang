@@ -1,8 +1,5 @@
 # Knight 3.2.0 Changelog from Knight 3.1.1
 
-Breaking Changes for Implementations:
-- **List to String conversion now joins with space instead of newline**. The previous version was almost never useful in actual Knight programs, and the spaces are more convenient visually. This is a breaking change for implementations.
-
 Tightening Specs:
 - **Updated `PROMPT`'s specs** to require a lone trailing `\r` (i.e. at EOF) to be removed too. Previously, the specs required this to be retained, but the tester forbade this, and so all implementations using the unit tester were technically non-compliant. Instead of updating all implementations, the specs have been updated.
 - **Tightened the requirements for function names**---now, instead of functions being "any amount of upper case letters", they are the exact name of a function, or a prefix thereof (including just the initial character). All existing implementations are compliant under the new rules, but Knight programs that used non-standard variations (eg `RANDINT` instead of `RANDOM`) are now illegal. This allows implementations to add custom functions without needing to use the `X` prefix (eg `RETURN` now no longer clashes with `RANDOM`).

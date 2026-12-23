@@ -1243,6 +1243,54 @@ The function `X` is explicitly reserved for extensions (especially functions): K
 
 Since its semantics are entirely implementation defined, it's possible to "overload" it. That is, unlike how `R`, `RAND`, `RAND_INT`, etc. are all the same function, implementations may choose to have different functions starting with `X`, e.g., `X_OPENFILE`, `X_READFILE`, `X_CLOSEFILE`.
 
+### <a name=ext-use></a> `USE string`: Import other Knight files
+In Knight, there is no way to import files whatsoever. This means that every single Knight program will be a single file, which can get unwieldy for larger programs. Implementations may want to implement a `USE` function, which would import files.
+
+A few other ideas:
+- Import path would be relative to the `USE`ing file, or maybe even a `KNIGHTLIB` environment variable.
+- Duplicate imports could be skipped
+
+#### Examples
+```knight
+# /code/knight/greet.kn
+: = greet BLOCK
+	: OUTPUT ++ greeting ", " place
+
+# /code/knight/main.kn
+; USE "/code/knight/greet.kn" # if no relative files
+; USE "greet.kn"              # if relative files
+# (Only import the file once if skipping duplicates)
+
+; = greeting "Hello"
+; = place "world"
+: CALL greet
+```
+
+### <a name=ext-system></a> `` ` string unchanged``: Run a shell command and return its stdout
+
+This extension would convert the first argument to a string and run it as a shell command, returning the stdout as a string. The second argument would be the stdin to the function; if it was `NULL`, the subprocess would inherit the stdin of the parent process.
+
+Some other ideas:
+
+- If the exit status is nonzero, return the integer exit status instead
+- Set a variable called `stderr` to the standard error of the subshell
+
+### <a name=ext-eval></a> `EVAL string`: Evaluate a string as Knight code
+This function would convert its argument to a string, and then execute it as a Knight program. (Of course, the string should be valid Knight; if it wasn't, it'd be undefined behaviour.)
+
+This function would act _as if_ its invocation were replaced by the contents of the string, e.g.:
+```knight
+; = a 3
+; = bar "* a 4"
+: OUTPUT + "a*4=" (EVAL bar)
+```
+should be equivalent to
+```knight
+; = a 3
+; = bar "* a 4"
+: OUTPUT + "a*4=" (* a 4)
+```
+
 ### <a name=ext-variable></a> `VARIABLE string`: Dynamically look up variables
 This function could convert its argument to a string, and then interpret it as a variable name and lookup that value.
 
@@ -1299,60 +1347,6 @@ YEET "oops" # => crash with the error message "oops"
 : HANDLE
 	: OUTPUT +++"double " number " is " CALL double_even
 	: OUTPUT +++"unable to double " number ":" _
-```
-
-### <a name=ext-use></a> `USE string`: Import other Knight files
-In Knight, there is no way to import files whatsoever. This means that every single Knight program will be a single file, which can get unwieldy for larger programs. Implementations may want to implement a `USE` function, which would import files.
-
-A few other ideas:
-
-- Import path is relative from the `USE`ing file
-- The `.kn` extension can be omitted (and would be inferred)
-- Duplicate imports could be skipped
-- Only accept static strings at the top of a file
-
-#### Examples
-```knight
-# /code/knight/greet.kn
-: = greet BLOCK
-	: OUTPUT ++ greeting ", " place
-
-# /code/knight/main.kn
-; USE "/code/knight/greet.kn" # if no relative files
-; USE "greet.kn"              # if relative files
-; USE "greet"                 # if omit extension
-# (Only import the file once if skipping duplicates)
-
-; = greeting "Hello"
-; = place "world"
-: CALL greet
-```
-
-### <a name=ext-system></a> `` ` string unchanged``: Run a shell command and return its stdout
-
-This extension would convert the first argument to a string and run it as a shell command, returning the stdout as a string. The second argument would be the stdin to the function; if it was `NULL`, the subprocess would inherit the stdin of the parent process.
-
-Some other ideas:
-
-- If the exit status is nonzero, return the integer exit status instead
-- Set a variable called `stderr` to the standard error of the subshell
-
-### <a name=ext-eval></a> `EVAL string`: Evaluate a string as Knight code
-_This function was previously a required function; it is now an optional extension_
-
-This function would convert its argument to a string, and then execute it as a Knight program. (Of course, the string should be valid Knight; if it wasn't, it'd be undefined behaviour.)
-
-This function would act _as if_ its invocation were replaced by the contents of the string, e.g.:
-```knight
-; = a 3
-; = bar "* a 4"
-: OUTPUT + "a*4=" (EVAL bar)
-```
-should be equivalent to
-```knight
-; = a 3
-; = bar "* a 4"
-: OUTPUT + "a*4=" (* a 4)
 ```
 
 ## <a name=ext-syntactic-sugar></a> Syntactic Sugar
