@@ -46,12 +46,12 @@ The following is the list of all languages that I've written it in:
 | [PHP](https://github.com/knight-lang/php) | 3.2.0 | X | X | Fully Functional, with type annotations. |
 | [Python](https://github.com/knight-lang/python) | 3.2.0 | X | X | Fully Functional, though `setrecursionlimit` is needed to ensure "FizzBuzz in Knight in Python" works. |
 | [Raku](https://github.com/knight-lang/raku) | 3.2.0 | X | X | Fully Functional, but quite slow. But hey, it was fun to write in. |
+| [Ruby](https://github.com/knight-lang/ruby) | 3.2.0 | X |   | Both a normal ruby version, and a monkey-patching hacky one exist. |
 | [sh (POSIX-Compliant)](https://github.com/knight-lang/shell) | 3.2.0 | X | X | 100% Spec complaint. Requires POSIX-2017 compliance at a minimum, but might be 2008-compliant (I haven't tested). |
 | [ZSH](https://github.com/knight-lang/zsh) | 3.2.0 | X | X | |
 | [Assembly (x86)](https://github.com/knight-lang/asm) | 1.0 |   |   | Functional enough to run the benchmark. A few auxiliary functions (eg `* STRING NUM`) are left. |
 | [Haskell](https://github.com/knight-lang/haskell) | pre-1.0 |   |   | Works for an older spec of Knight, needs to be updated. |
 <!--
-| [Ruby](https://github.com/knight-lang/ruby) | 2.0.1 | X |   | A(n intentionally) hacky monkey-patched version exists. A better one:tm: will be made in the future. |
 | [Java](https://github.com/knight-lang/java) | 1.0 | X |   | Simple version without any documentation. It can be cleaned up slightly though. |
 | [Kotlin](https://github.com/knight-lang/kotlin) | 1.0 | X | X | Fully funcitonal, and barring `` ` ``, can be compiled to native. |
  -->
