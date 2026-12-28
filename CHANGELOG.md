@@ -1,4 +1,4 @@
-# Knight 3.2.0 Changelog from Knight 3.1.1
+# Knight 3.2.0-pre1 Changelog from Knight 3.1.1
 
 Tightening Specs:
 - **Updated `PROMPT`'s specs** to require a lone trailing `\r` (i.e. at EOF) to be removed too. Previously, the specs required this to be retained, but the tester forbade this, and so all implementations using the unit tester were technically non-compliant. Instead of updating all implementations, the specs have been updated.

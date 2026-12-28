@@ -1,4 +1,4 @@
-# Official Knight Specifications (v3.2.0)
+# Official Knight Specifications (v3.2.0-pre1)
 ## Table of Contents
 * [Overview](#overview)
 	- [Undefined Behaviour](#undefined-behaviour)

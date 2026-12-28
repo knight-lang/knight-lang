@@ -1,4 +1,4 @@
-# Knight
+# Knight (v3.2.0-pre1)
 Specifically designed to be easily implemented, Knight is a minimalistic programming language that's still fully-functional and can perform complex tasks.
 
 Unofficial tagline: "Knight: Write once, run everywhere, because every supports Knightin some way."
