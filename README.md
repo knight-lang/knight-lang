@@ -1,4 +1,6 @@
 # Knight (v3.2.0-pre1)
+NOTE: 3.2.0-pre1 is a "prerelease" version of 3.2.0; 3.2.0 will have an updated extensions section, but the core specs aren't going to change.
+
 Specifically designed to be easily implemented, Knight is a minimalistic programming language that's still fully-functional and can perform complex tasks.
 
 Unofficial tagline: "Knight: Write once, run everywhere, because every supports Knightin some way."
